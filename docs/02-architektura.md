@@ -193,7 +193,7 @@ typer-ai/
 │   │   ├── router.py
 │   │   ├── agent.py
 │   │   ├── tools.py
-│   │   ├── rag.py
+│   │   ├── (RAG: osobny pakiet typerai/rag/ – corpus.py, search.py, __main__.py)
 │   │   ├── guardrails.py
 │   │   └── prompts/
 │   ├── apps/{streamlit_app,telegram_bot}.py

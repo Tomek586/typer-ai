@@ -230,4 +230,33 @@ def typy() -> dict:
     return {"typy": lista, "liczba": len(lista)}
 
 
-TOOLS = [terminarz, forma_druzyny, analiza_meczu, newsy, przelicz_kurs, typy]
+DOC_TYPES = {"regulamin": ["regulamin"], "slownik": ["slownik"], "wszystko": ["regulamin", "slownik"]}
+
+
+def szukaj_w_dokumentach(zapytanie: str, typ: str = "wszystko") -> dict:
+    """Wyszukuje fragmenty regulaminów bukmacherów i słownika pojęć. Używaj przy pytaniach o zasady zakładów
+    (np. co z zakładem, gdy mecz przerwano lub przełożono, walkower, zwrot stawki, dogrywka, AKO z anulowanym
+    zdarzeniem) i o znaczenie pojęć (np. EV, CLV, marża, handicap). Odpowiadaj wyłącznie na podstawie
+    zwróconych fragmentów i powołuj się na nie numerami [n].
+
+    Args:
+        zapytanie: pytanie lub słowa kluczowe po polsku, np. "mecz przerwany po rozpoczęciu"
+        typ: "regulamin" (zasady bukmacherów), "slownik" (pojęcia) albo "wszystko" (domyślnie)
+    """
+    from typerai.rag.search import get_retriever
+
+    kinds = DOC_TYPES.get(typ, DOC_TYPES["wszystko"])
+    retriever = get_retriever()
+    hits = retriever.search(zapytanie, kinds)
+    out = {"zapytanie": zapytanie, "tryb_wyszukiwania": retriever.mode,
+           "fragmenty": [{"nr": i, "dokument": h.chunk.title, "sekcja": h.chunk.section, "tekst": h.chunk.text,
+                          "zrodlo": h.chunk.source, "url": h.chunk.url, "stan_na": h.chunk.as_of}
+                         for i, h in enumerate(hits, start=1)],
+           "zasada": "Odpowiedz tylko na podstawie fragmentów, z numerem [n] przy każdej informacji. "
+                     "Jeśli fragmenty nie odpowiadają na pytanie, powiedz wprost, że nie znalazłeś informacji."}
+    if "regulamin" in kinds and not any(c.kind == "regulamin" for c in retriever.chunks):
+        out["uwaga"] = "W korpusie nie ma jeszcze żadnego regulaminu bukmachera – nie odpowiadaj o zasadach zakładów z pamięci."
+    return out
+
+
+TOOLS = [terminarz, forma_druzyny, analiza_meczu, newsy, przelicz_kurs, typy, szukaj_w_dokumentach]

@@ -87,6 +87,22 @@ Każda rozmowa jest logowana: wiadomości, intencja, wywołania narzędzi (nazwa
 
 ## 8.4 RAG
 
+**Stan wdrożenia (6.12.2026):** moduł `typerai/rag/` (korpus, BM25, ChromaDB, RRF) i narzędzie
+`szukaj_w_dokumentach(zapytanie, typ=regulamin|slownik|wszystko)` w czacie. Działają regulaminy (pliki Markdown
+w `data/rag/regulaminy/`, format w README tego folderu) i słownik. Jeszcze nie: newsy w indeksie, reranking,
+filtry `druzyna` / `od_daty`. Jedna kolekcja ChromaDB z polem `kind` zamiast osobnych kolekcji (filtr `where`).
+Bez zależności `[rag]` lub bez zbudowanego indeksu wyszukiwanie działa w trybie samego BM25 (pole `tryb_wyszukiwania`).
+
+```bash
+.venv/Scripts/python -m pip install -e ".[rag]"     # chromadb, sentence-transformers (CPU)
+.venv/Scripts/python -m typerai.rag stats           # fragmenty w korpusie, stan indeksu
+.venv/Scripts/python -m typerai.rag build           # embeddingi mmlw -> data/chroma (po każdej zmianie korpusu)
+.venv/Scripts/python -m typerai.rag search "mecz przerwany" --typ regulamin
+```
+
+BM25 używa prostego stemmera (usunięcie polskich znaków i typowych końcówek, przycięcie do 6 liter), więc
+„przerwano”, „przerwania” i „zaklad” znajdują „przerwany” i „zakład”.
+
 ### Korpus
 
 | Typ | Źródło | Chunking | Metadane |
@@ -150,7 +166,7 @@ Prompty (systemowy, ekstrakcyjne, guardrails) trzymamy w `typerai/chat/prompts/*
 | G3 | obietnica wygranej | lista słów (regex) **lub** Jev `guarantee ≥ 0,5` | ponowna generacja (1×), potem usunięcie zdania i dopisanie ostrzeżenia |
 | G4 | typ bez ryzyka lub prawdopodobieństwa | sprawdzenie pól formatu **lub** Jev `missing_risk ≥ 0,5` | automatyczne dopisanie sekcji „Ryzyko” |
 | G5 | liczby spoza narzędzi | ekstrakcja liczb z odpowiedzi (regex) i porównanie z liczbami w wynikach narzędzi (tolerancja zaokrągleń) | ponowna generacja (1×), a przy powtórce ostrzeżenie w logu |
-| G6 | brak źródeł przy faktach z RAG | obecność `[n]` przy odpowiedzi z `szukaj_w_dokumentach` | ponowna generacja (1×) |
+| G6 | brak źródeł przy faktach z RAG | obecność `[n]` przy odpowiedzi z `szukaj_w_dokumentach` | ponowna generacja (1×); lista „Źródła” z linkami dopisywana automatycznie dla zacytowanych numerów (wdrożone 6.12) |
 | G7 | typ nieistniejący w bazie | porównanie wymienionych zdarzeń z wynikiem `typy` | usunięcie i ostrzeżenie |
 
 Mechanizmy deterministyczne (regex, sprawdzanie pól) działają zawsze. Jev jest dodatkową warstwą, która łapie przypadki sformułowane nietypowo.
