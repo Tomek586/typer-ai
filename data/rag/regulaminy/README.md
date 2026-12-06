@@ -28,6 +28,30 @@ stan_na: 2026-12-06
 - Wystarczą działy potrzebne do pytań użytkowników: przerwany, przełożony lub odwołany mecz, dogrywka i karne,
   walkower, zwrot stawki (kurs 1,00), błędny kurs, rozliczanie zakładów na kartki i rzuty rożne, AKO z anulowanym zdarzeniem.
 
+## Import z PDF
+
+```bash
+.venv/Scripts/python -m typerai.rag import PLIK.pdf nazwa_pliku  \
+     Bukmacher --url "<oficjalny adres PDF>" --stan-na RRRR-MM-DD [--rozdzialy 1,2,15]
+```
+
+Import przenosi tekst mechanicznie: rozdziały WIELKIMI LITERAMI → `##`, podrozdziały „9. Tytuł” (gdy po nich jest „9.1”)
+→ `###`, punkty → akapity, złamane linie są sklejane, spis treści i numery stron pomijane. `--rozdzialy` zostawia
+tylko wybrane rozdziały (z zasad dla wielu sportów bierzemy ogólne, definicje i piłkę nożną). Po imporcie przejrzyj
+nagłówki (`grep "^#" plik.md`).
+
+## Stan korpusu (6.12.2026)
+
+| Plik | Bukmacher | Źródło |
+|---|---|---|
+| `sts_regulamin.md` | STS | Regulamin Internetowych Zakładów Bukmacherskich (sts.pl/regulaminy) |
+| `sts_zasady_pilka_nozna.md` | STS | Zasady dot. zakładów na poszczególne sporty – rozdz. 1, 2 i 15 (piłka nożna) |
+| `fortuna_regulamin.md` | Fortuna | Regulamin zakładów wzajemnych przez sieć Internet (efortuna.pl/cms/regulaminy) |
+| `betclic_regulamin.md` | Betclic | Regulamin zakładów wzajemnych z 08.06.2026 (betclic.pl/termsandconditions) |
+
+Betclic ma szczegółowe zasady dla dyscyplin tylko jako tekst na stronie (bez PDF), więc ich jeszcze nie ma.
+Regulaminy się zmieniają: przy aktualizacji pobierz nowy PDF i zaimportuj go pod tą samą nazwą.
+
 ## Po zmianie plików
 
 ```bash
@@ -35,4 +59,4 @@ stan_na: 2026-12-06
 .venv/Scripts/python -m typerai.rag build     # przebudowa indeksu wektorowego (data/chroma)
 ```
 
-Bez przebudowy wyszukiwanie działa dalej, ale tylko w trybie BM25 (narzędzie informuje o tym w polu `tryb`).
+Bez przebudowy wyszukiwanie działa dalej, ale tylko w trybie BM25 (narzędzie informuje o tym w polu `tryb_wyszukiwania`).

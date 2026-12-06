@@ -13,7 +13,6 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 - [ ] Model v2: krok 1 i diagnoza składu zrobione 21.11 (wpisy niżej). Ratingi Elo/pi i motywacja sprawdzone 21.11 (bez zysku); stabilny zysk daje tylko forma. Do decyzji: czy wdrożyć v1 + forma w trakcie testu na żywo. Niesprawdzone: derby (brak listy par w repozytorium), puchary (brak terminarza pucharów); każda cecha oceniana „każdy sezon po kolei” (9 sezonów) i zostaje tylko, jeśli poprawia wynik.
 - [ ] Regulaminy serwisów newsowych (Sportowe Fakty/WP, Interia, TVP Sport, Sport.pl/Agora, Weszło): sprawdzić zastrzeżenia eksploracji tekstu i danych (TDM); serwis z zakazem usuwamy z `config.NEWS_SOURCES`.
 - [ ] Newsy: pobieranie, fakty i ręczne potwierdzenia działają od 21.11; zostaje przewidywany skład z faktów, kontekst dla bramki, RAG, zbiór 150 artykułów do oceny.
-- [ ] **Regulaminy bukmacherów do korpusu RAG** (`data/rag/regulaminy/`, format w README): tekst dosłownie z oficjalnych stron, z `url` i `stan_na`. Bez nich czat odpowiada o zasadach zakładów „brak regulaminu”. Potem `python -m typerai.rag build`.
 - [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev”, „System” (Czat, Typy, Wyniki, Newsy gotowe 21.11).
 - [ ] Jakość odpowiedzi modeli „lite” vs `3.5-flash` (od 21.11 domyślnie „lite”): porównać na zbiorze pytań testowych przy ewaluacji NLP.
 
@@ -21,6 +20,10 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ## 2026-12-06
 
+- **Korpus regulaminów (233 fragmenty z regulaminami i słownikiem):** oficjalne PDF-y STS (regulamin ogólny + zasady dla sportów), Fortuny (regulamin internetowy) i Betclic (regulamin z 08.06.2026), pobrane 6.12 ze stron „Regulaminy” bukmacherów i zamienione na Markdown poleceniem `python -m typerai.rag import` (mechanicznie, bez redakcji; adresy w nagłówkach plików).
+  - **Z zasad STS dla poszczególnych sportów zostają tylko rozdz. 1, 2 i 15 (piłka nożna).** Z wszystkimi 28 sportami pytanie o przerwany mecz zwracało zasady żużla i squasha, bo każda dyscyplina ma własny akapit o przerwaniu; projekt dotyczy tylko Ekstraklasy.
+  - **Kontrola na 7 typowych pytaniach** (przerwany i przełożony mecz, walkower, dogrywka, AKO z anulowanym zdarzeniem, błędny kurs, rzuty rożne): w top 3 są właściwe punkty (np. Fortuna 9.1.1.2 i 10.4.5, STS 15.1). Ocena ilościowa (Recall@5, 40 par) – w ewaluacji RAG.
+  - **Braki:** szczegółowe zasady dyscyplin Betclic są tylko na stronie HTML (bez PDF); regulaminy się zmieniają, więc przy aktualizacji import pod tą samą nazwą i `python -m typerai.rag build`.
 - **RAG, pierwsza wersja (gałąź `feat/rag-regulaminy`):** pakiet `typerai/rag/` i narzędzie czatu `szukaj_w_dokumentach(zapytanie, typ=regulamin|slownik|wszystko)`. Korpus: regulaminy bukmacherów (Markdown w `data/rag/regulaminy/`, paragraf = fragment) i słownik z rozdz. 12 (hasło = fragment).
   - **Wyszukiwanie hybrydowe:** BM25 z prostym stemmerem (bez polskich znaków, bez typowych końcówek, 6 liter) + embeddingi `sdadas/mmlw-retrieval-roberta-base` w ChromaDB (`data/chroma`), połączone metodą RRF (k = 60). Reranking jeszcze nie.
   - **Zależności w osobnej grupie `[rag]`** (chromadb, sentence-transformers, torch CPU), żeby harmonogram na komputerze domowym ich nie wymagał. Bez nich albo bez zbudowanego indeksu działa samo BM25, a narzędzie mówi o tym w polu `tryb_wyszukiwania`.

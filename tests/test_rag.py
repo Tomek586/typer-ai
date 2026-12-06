@@ -155,3 +155,31 @@ def test_g6_no_correction_when_cited(rag_dir, monkeypatch):
 
 def test_sources_list_ignores_unknown_numbers():
     assert cli.sources_list("Bez źródeł [7].", {1: {}}) == ""
+
+
+# ------------------------------------------------------------------ import PDF -> Markdown
+
+def test_importer_builds_chapters_points_and_skips_toc():
+    from typerai.rag import importer
+
+    lines = ["Spis treści", "1. POSTANOWIENIA OGÓLNE 2", "2. MECZ PRZERWANY 3", "1. POSTANOWIENIA OGÓLNE",
+             "1.1. Regulamin określa zasady", "zawierania zakładów.", "2. MECZ PRZERWANY",
+             "2.1. Zakład jest anulowany, jeśli mecz nie zostanie dokoń-", "czony w ciągu 48 godzin.",
+             "a) zakłady rozstrzygnięte pozostają ważne;", "4. ZAKŁADANIE iKONTA", "4.1. Jedno iKonto na osobę."]
+    md = importer.to_markdown(lines, {"tytul": "Test", "zrodlo": "X", "url": "u", "stan_na": "2026-12-06"})
+    assert md.count("## 1. Postanowienia ogólne") == 1 and "Spis treści" not in md
+    assert "2.1. Zakład jest anulowany, jeśli mecz nie zostanie dokończony w ciągu 48 godzin." in md
+    assert "\n\na) zakłady rozstrzygnięte" in md and "## 4. Zakładanie ikonta" in md
+    chunks = corpus.chunk_markdown(md, "t")
+    assert [c.section for c in chunks] == ["1. Postanowienia ogólne", "2. Mecz przerwany", "4. Zakładanie ikonta"]
+
+
+def test_importer_subsections_and_chapter_filter():
+    from typerai.rag import importer
+
+    lines = ["ROZDZIAŁ III", "9. Zasady dot. zawierania Zakładów na sporty", "wirtualne", "9.1. Treść punktu.",
+             "15. PIŁKA NOŻNA", "15.1. Zasady ogólne.", "16. PIŁKA RĘCZNA", "16.1. Inne zasady."]
+    md = importer.to_markdown(lines, {"tytul": "T"})
+    assert "## Rozdział III" in md and "### 9. Zasady dot. zawierania Zakładów na sporty wirtualne" in md
+    only = importer.to_markdown(lines, {"tytul": "T"}, chapters={15})
+    assert "15.1. Zasady ogólne." in only and "16." not in only and "9.1." not in only

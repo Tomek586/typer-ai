@@ -24,7 +24,27 @@ def main() -> None:
     s.add_argument("query")
     s.add_argument("--typ", choices=corpus.KINDS)
     s.add_argument("-k", type=int, default=config.RAG["top_k"])
+    imp = sub.add_parser("import", help="PDF regulaminu -> data/rag/regulaminy/<nazwa>.md")
+    imp.add_argument("pdf")
+    imp.add_argument("nazwa", help="nazwa pliku wynikowego bez .md, np. sts_regulamin")
+    imp.add_argument("--tytul", required=True)
+    imp.add_argument("--zrodlo", required=True, help="bukmacher, np. STS")
+    imp.add_argument("--url", required=True, help="oficjalny adres PDF")
+    imp.add_argument("--stan-na", required=True, help="data pobrania, RRRR-MM-DD")
+    imp.add_argument("--rozdzialy", help="tylko te rozdziały, np. 1,2,15 (piłka nożna z zasad dla wielu sportów)")
     args = parser.parse_args()
+
+    if args.cmd == "import":
+        from pathlib import Path
+
+        from typerai.rag import importer
+
+        out = config.RAG["corpus_dir"] / "regulaminy" / f"{args.nazwa}.md"
+        chapters = {int(x) for x in args.rozdzialy.split(",")} if args.rozdzialy else None
+        importer.import_pdf(Path(args.pdf), out, args.tytul, args.zrodlo, args.url, args.stan_na, chapters)
+        n = len(corpus.chunk_markdown(out.read_text(encoding="utf-8"), args.nazwa))
+        print(f"Zapisano {out} ({n} fragmentów). Przejrzyj plik, potem: python -m typerai.rag build")
+        return
 
     chunks = corpus.load_corpus()
     if args.cmd == "stats":
