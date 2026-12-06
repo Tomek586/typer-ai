@@ -31,8 +31,8 @@ stan_na: 2026-12-06
 ## Import z PDF
 
 ```bash
-.venv/Scripts/python -m typerai.rag import PLIK.pdf nazwa_pliku  \
-     Bukmacher --url "<oficjalny adres PDF>" --stan-na RRRR-MM-DD [--rozdzialy 1,2,15]
+.venv/Scripts/python -m typerai.rag import PLIK.pdf nazwa_pliku --tytul "Bukmacher – Regulamin …" \
+         --zrodlo Bukmacher --url "<oficjalny adres PDF>" --stan-na RRRR-MM-DD [--rozdzialy 1,2,15]
 ```
 
 Import przenosi tekst mechanicznie: rozdziały WIELKIMI LITERAMI → `##`, podrozdziały „9. Tytuł” (gdy po nich jest „9.1”)
