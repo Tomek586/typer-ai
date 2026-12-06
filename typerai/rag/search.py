@@ -86,9 +86,12 @@ def rrf(rankings: list[list[str]], k: int | None = None) -> dict[str, float]:
 
 def sentence_transformer_embedder(model_name: str | None = None) -> Embedder:
     """Embeddingi mmlw (sentence-transformers, CPU). Zapytania dostają prefiks „zapytanie: ”."""
+    import torch
     from sentence_transformers import SentenceTransformer
 
-    model = SentenceTransformer(model_name or config.RAG["embedding_model"], device="cpu")
+    # float32: na CPU float16 (domyślny dla tego modelu) jest wolniejszy i mniej dokładny
+    model = SentenceTransformer(model_name or config.RAG["embedding_model"], device="cpu",
+                                model_kwargs={"dtype": torch.float32})
     prefix = config.RAG["query_prefix"]
 
     def encode(texts: list[str], query: bool) -> list[list[float]]:

@@ -33,7 +33,8 @@ def main() -> None:
         print(f"Fragmentów: {len(chunks)} ({dict(kinds)})")
         for title, n in docs.items():
             print(f"  {title}: {n}")
-        _, status = search.open_store(chunks) if chunks else (None, "pusty korpus")
+        no_model = lambda texts, query: []  # noqa: E731 – sam stan indeksu, bez wczytywania modelu
+        _, status = search.open_store(chunks, embedder=no_model) if chunks else (None, "pusty korpus")
         print(f"Indeks wektorowy: {status}")
     elif args.cmd == "build":
         print(f"Embeddingi dla {len(chunks)} fragmentów ({config.RAG['embedding_model']})…")

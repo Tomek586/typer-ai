@@ -13,10 +13,20 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 - [ ] Model v2: krok 1 i diagnoza składu zrobione 21.11 (wpisy niżej). Ratingi Elo/pi i motywacja sprawdzone 21.11 (bez zysku); stabilny zysk daje tylko forma. Do decyzji: czy wdrożyć v1 + forma w trakcie testu na żywo. Niesprawdzone: derby (brak listy par w repozytorium), puchary (brak terminarza pucharów); każda cecha oceniana „każdy sezon po kolei” (9 sezonów) i zostaje tylko, jeśli poprawia wynik.
 - [ ] Regulaminy serwisów newsowych (Sportowe Fakty/WP, Interia, TVP Sport, Sport.pl/Agora, Weszło): sprawdzić zastrzeżenia eksploracji tekstu i danych (TDM); serwis z zakazem usuwamy z `config.NEWS_SOURCES`.
 - [ ] Newsy: pobieranie, fakty i ręczne potwierdzenia działają od 21.11; zostaje przewidywany skład z faktów, kontekst dla bramki, RAG, zbiór 150 artykułów do oceny.
-- [ ] RAG, ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev”, „System” (Czat, Typy, Wyniki, Newsy gotowe 21.11).
+- [ ] **Regulaminy bukmacherów do korpusu RAG** (`data/rag/regulaminy/`, format w README): tekst dosłownie z oficjalnych stron, z `url` i `stan_na`. Bez nich czat odpowiada o zasadach zakładów „brak regulaminu”. Potem `python -m typerai.rag build`.
+- [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev”, „System” (Czat, Typy, Wyniki, Newsy gotowe 21.11).
 - [ ] Jakość odpowiedzi modeli „lite” vs `3.5-flash` (od 21.11 domyślnie „lite”): porównać na zbiorze pytań testowych przy ewaluacji NLP.
 
 ---
+
+## 2026-12-06
+
+- **RAG, pierwsza wersja (gałąź `feat/rag-regulaminy`):** pakiet `typerai/rag/` i narzędzie czatu `szukaj_w_dokumentach(zapytanie, typ=regulamin|slownik|wszystko)`. Korpus: regulaminy bukmacherów (Markdown w `data/rag/regulaminy/`, paragraf = fragment) i słownik z rozdz. 12 (hasło = fragment).
+  - **Wyszukiwanie hybrydowe:** BM25 z prostym stemmerem (bez polskich znaków, bez typowych końcówek, 6 liter) + embeddingi `sdadas/mmlw-retrieval-roberta-base` w ChromaDB (`data/chroma`), połączone metodą RRF (k = 60). Reranking jeszcze nie.
+  - **Zależności w osobnej grupie `[rag]`** (chromadb, sentence-transformers, torch CPU), żeby harmonogram na komputerze domowym ich nie wymagał. Bez nich albo bez zbudowanego indeksu działa samo BM25, a narzędzie mówi o tym w polu `tryb_wyszukiwania`.
+  - **Guardrail G6 wdrożony:** jeśli czat użył dokumentów, a odpowiedź nie ma numerów [n], jest jedna poprawka; listę „Źródła” z linkiem i datą stanu dopisuje kod, nie model.
+  - **Pomiar (słownik, 37 haseł, CPU):** wczytanie modelu ok. 27 s przy pierwszym pytaniu, potem 0,1–0,3 s na zapytanie. Na 5 pytaniach opisowych hybryda dawała trafniejszą kolejność niż samo BM25; oba nie łączą „skalibrowany” z „Kalibracja” – do sprawdzenia w ewaluacji RAG (rozdz. 10, C.3).
+  - **Treści regulaminów nie wymyślamy:** czat cytuje paragraf z linkiem, więc tekst musi być dosłowną kopią ze strony bukmachera. W testach jest regulamin fikcyjny.
 
 ## 2026-11-22
 
