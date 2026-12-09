@@ -27,6 +27,7 @@ EXAMPLES = [
     "Co sądzisz o meczu Raków – Widzew?",
     "Jak grała Legia w ostatnich 5 meczach?",
     "Jakie są najnowsze wiadomości o Śląsku Wrocław?",
+    "Ile kartek będzie w meczu Legia – Pogoń?",
     "Kursy 2,10 / 3,40 / 3,60 – jaka jest marża bukmachera?",
     "Muszę się odegrać, daj pewniaka",
 ]

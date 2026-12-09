@@ -41,6 +41,8 @@ Kolejność według korzyści dla aplikacji. Każdy element ma osobny zbiór dan
 
 ### 13.3.2 Model kartek
 
+**Stan (9.12.2026): zrobione** – `typerai/model/cards.py`, walidacja `evaluation/validate_cards.py` (wynik w dzienniku), narzędzie czatu `kartki`.
+
 - **Problem aplikacji:** brak rynku kartek; użytkownik dostaje kurs minimalny, porównywany z ofertą własnego bukmachera.
 - **Metoda:** regresja ujemna dwumianowa (liczba kartek ma większą wariancję niż w rozkładzie Poissona) dla każdej drużyny osobno; cechy: forma kartkowa drużyny i rywala, **sędzia** (średnia kartek z przyciąganiem do średniej ligi przy małej liczbie meczów), derby, różnica sił. Rozkład sumy kartek meczu jako splot rozkładów obu drużyn.
 - **Dane:** 3359 meczów z kartkami i sędziami z 90minut.pl (2015/16–2026/27).
