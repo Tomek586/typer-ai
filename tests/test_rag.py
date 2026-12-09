@@ -153,6 +153,28 @@ def test_g6_no_correction_when_cited(rag_dir, monkeypatch):
     assert len(session.sent) == 1 and answer.count("[1]") == 2
 
 
+def test_two_searches_in_one_answer_have_distinct_numbers(rag_dir, monkeypatch):
+    """Regulamin i słownik w jednej odpowiedzi: [n] wskazuje jeden fragment, a każda odpowiedź liczy od 1."""
+    monkeypatch.setattr(cli, "ECHO", False)
+    session = _Session([None])
+
+    def send(q):
+        first = cli._traced(tools.szukaj_w_dokumentach)(zapytanie="mecz przerwany", typ="regulamin")
+        second = cli._traced(tools.szukaj_w_dokumentach)(zapytanie="CLV", typ="slownik")
+        assert first["fragmenty"][0]["nr"] == 1
+        nr = second["fragmenty"][0]["nr"]
+        assert nr == len(first["fragmenty"]) + 1
+        return f"Zakłady są anulowane [1]. CLV to porównanie z kursem zamknięcia [{nr}]."
+
+    session.send = send
+    answer = cli.answer_question(session, "Co z przerwanym meczem i co to CLV?")
+    sources = answer.split("Źródła:\n")[1].splitlines()
+    assert sources[0].startswith("[1] Regulamin testowy") and "CLV" in sources[1]
+    session.send = lambda q: (cli._traced(tools.szukaj_w_dokumentach)(zapytanie="walkower", typ="regulamin"), "[1]")[1]
+    cli.answer_question(session, "A walkower?")
+    assert cli.TRACE[0]["wynik"]["fragmenty"][0]["nr"] == 1                # nowa odpowiedź znów od 1
+
+
 def test_sources_list_ignores_unknown_numbers():
     assert cli.sources_list("Bez źródeł [7].", {1: {}}) == ""
 

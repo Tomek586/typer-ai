@@ -18,6 +18,14 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ---
 
+## 2026-12-09
+
+- **Przegląd i scalenie PR #13 (RAG, Adam).** Testy 173 + nowy; wyszukiwanie BM25 na 233 fragmentach zwraca właściwe paragrafy w top 3 dla 6 typowych pytań; czat (Gemini lite, 1,8 s) na pytanie o przerwany mecz w STS odpowiedział zgodnie z pkt 15.1.3–15.1.4, z [1] i linkiem do PDF.
+  - **Poprawiony błąd G6:** przy dwóch wyszukiwaniach w jednej odpowiedzi (regulamin + słownik) oba liczyły fragmenty od [1], więc lista „Źródła” wskazywała zły dokument. Teraz numeracja jest ciągła w ramach odpowiedzi (`tools.reset_doc_numbers()` w `answer_question`), z testem.
+  - **Uzgodnione:** format wyniku `szukaj_w_dokumentach` zgodny z resztą narzędzi – zatwierdzony; korpus zostaje w `data/rag/` jako wyjątek opisany w CONTRIBUTING.
+  - **Na później:** przy odpowiedzi z regulaminu guardrail dopisuje notę „To analiza statystyczna…” (reguła na słowo „zakład”); model embeddingów ładuje się ok. 27 s przy pierwszym pytaniu – wczytać przy starcie aplikacji.
+- **Stan testu na żywo (21.11–9.12):** harmonogram bez błędów (2 przerwane przebiegi: brak internetu po wybudzeniu, uśpienie w trakcie), ale komputer domowy był usypiany ok. 15 razy (ręcznie – w dzienniku Windows przyczyna „Application API”, m.in. 27.11 17:42 – 29.11 18:50 i 8.12 8:00 – 9.12 19:33). **Etap 2 przepadł przed 14 z 25 meczów**; m.in. nie potwierdzono wstępnego typu oficjalnego Zagłębie – Wisła (4.12), który by wygrał. Wynik: oficjalne 2 typy (1 trafny, −0,28 j.), „cień” 3 (2 trafne, +0,59 j.). Newsy: 897 artykułów, 404 w kolejce do klasyfikacji, do 74 zapytań Gemini dziennie (więcej niż budżet z 22.11). Kredyty The Odds API: 452.
+
 ## 2026-12-06
 
 - **Korpus regulaminów (233 fragmenty z regulaminami i słownikiem):** oficjalne PDF-y STS (regulamin ogólny + zasady dla sportów), Fortuny (regulamin internetowy) i Betclic (regulamin z 08.06.2026), pobrane 6.12 ze stron „Regulaminy” bukmacherów i zamienione na Markdown poleceniem `python -m typerai.rag import` (mechanicznie, bez redakcji; adresy w nagłówkach plików).

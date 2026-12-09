@@ -94,4 +94,4 @@ Obie części łączą się przez **narzędzia chatbota** (`typerai/chat/tools.p
 - Nie uruchamiamy harmonogramu poza komputerem domowym.
 - Nie uruchamiamy `python -m typerai.pipeline stage1/stage2/settle` na kopiach bazy (laptop, komputer kolegi), bo to zapis do bazy, który przy następnej kopii zostanie nadpisany.
 - Nie obchodzimy zabezpieczeń stron ani limitów API (rozdz. 3.2 dokumentacji).
-- Nie commitujemy `.env`, `data/` ani logów.
+- Nie commitujemy `.env`, `data/` ani logów. Wyjątek: korpus RAG w `data/rag/` (dosłowne teksty regulaminów bukmacherów z adresem i datą pobrania, bez danych prywatnych); indeks `data/chroma/` jest ignorowany.

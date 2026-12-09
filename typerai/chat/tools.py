@@ -231,6 +231,13 @@ def typy() -> dict:
 
 
 DOC_TYPES = {"regulamin": ["regulamin"], "slownik": ["slownik"], "wszystko": ["regulamin", "slownik"]}
+# Numeracja fragmentów jest ciągła w ramach jednej odpowiedzi czatu (cli.answer_question ją zeruje):
+# przy dwóch wyszukiwaniach drugie zaczyna od kolejnego numeru, więc [n] zawsze wskazuje jeden fragment.
+_doc_numbers = {"last": 0}
+
+
+def reset_doc_numbers() -> None:
+    _doc_numbers["last"] = 0
 
 
 def szukaj_w_dokumentach(zapytanie: str, typ: str = "wszystko") -> dict:
@@ -248,10 +255,12 @@ def szukaj_w_dokumentach(zapytanie: str, typ: str = "wszystko") -> dict:
     kinds = DOC_TYPES.get(typ, DOC_TYPES["wszystko"])
     retriever = get_retriever()
     hits = retriever.search(zapytanie, kinds)
+    first = _doc_numbers["last"] + 1
+    _doc_numbers["last"] += len(hits)
     out = {"zapytanie": zapytanie, "tryb_wyszukiwania": retriever.mode,
            "fragmenty": [{"nr": i, "dokument": h.chunk.title, "sekcja": h.chunk.section, "tekst": h.chunk.text,
                           "zrodlo": h.chunk.source, "url": h.chunk.url, "stan_na": h.chunk.as_of}
-                         for i, h in enumerate(hits, start=1)],
+                         for i, h in enumerate(hits, start=first)],
            "zasada": "Odpowiedz tylko na podstawie fragmentów, z numerem [n] przy każdej informacji. "
                      "Jeśli fragmenty nie odpowiadają na pytanie, powiedz wprost, że nie znalazłeś informacji."}
     if "regulamin" in kinds and not any(c.kind == "regulamin" for c in retriever.chunks):

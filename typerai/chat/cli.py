@@ -16,7 +16,7 @@ from google import genai
 from google.genai import errors, types
 
 from typerai import config  # noqa: F401  (ładuje .env)
-from typerai.chat import numbers
+from typerai.chat import numbers, tools
 from typerai.chat.tools import TOOLS
 
 # Darmowy plan Gemini: ok. 20 zapytań dziennie NA MODEL, a pytanie z narzędziami zużywa 2–4 zapytania.
@@ -175,6 +175,7 @@ def answer_question(session: "ChatSession", question: str) -> str:
     """Pytanie -> odpowiedź z kontrolą liczb: przy liczbach spoza narzędzi jedna próba poprawy, potem ostrzeżenie."""
     TOOL_LOG.clear()
     TRACE.clear()
+    tools.reset_doc_numbers()       # numery [n] fragmentów RAG od 1 w każdej odpowiedzi
     answer = session.send(question)
     bad = numbers.unverified(answer, TOOL_LOG)
     LAST_CHECK.clear()
@@ -197,7 +198,7 @@ SOURCES_CORRECTION = ("Odpowiedz ponownie na to samo pytanie, korzystając z fra
 
 
 def _doc_fragments() -> dict[int, dict]:
-    """Fragmenty z wyszukiwań w tej turze, według numeru (przy kilku wyszukiwaniach liczy się ostatnie)."""
+    """Fragmenty z wyszukiwań w tej turze, według numeru (numeracja ciągła, więc numery się nie powtarzają)."""
     out: dict[int, dict] = {}
     for t in TRACE:
         if t.get("narzedzie") == DOC_TOOL:
