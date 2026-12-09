@@ -13,13 +13,15 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 - [ ] Model v2: krok 1 i diagnoza składu zrobione 21.11 (wpisy niżej). Ratingi Elo/pi i motywacja sprawdzone 21.11 (bez zysku); stabilny zysk daje tylko forma. Do decyzji: czy wdrożyć v1 + forma w trakcie testu na żywo. Niesprawdzone: derby (brak listy par w repozytorium), puchary (brak terminarza pucharów); każda cecha oceniana „każdy sezon po kolei” (9 sezonów) i zostaje tylko, jeśli poprawia wynik.
 - [ ] Regulaminy serwisów newsowych (Sportowe Fakty/WP, Interia, TVP Sport, Sport.pl/Agora, Weszło): sprawdzić zastrzeżenia eksploracji tekstu i danych (TDM); serwis z zakazem usuwamy z `config.NEWS_SOURCES`.
 - [ ] Newsy: pobieranie, fakty i ręczne potwierdzenia działają od 21.11; zostaje przewidywany skład z faktów, kontekst dla bramki, RAG, zbiór 150 artykułów do oceny.
-- [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev”, „System” (Czat, Typy, Wyniki, Newsy gotowe 21.11).
+- [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev” (Czat, Typy, Wyniki, Newsy gotowe 21.11, System 9.12).
 - [ ] Jakość odpowiedzi modeli „lite” vs `3.5-flash` (od 21.11 domyślnie „lite”): porównać na zbiorze pytań testowych przy ewaluacji NLP.
 
 ---
 
 ## 2026-12-09
 
+- **Strona „System” w aplikacji (punkt 3 przeglądu z 22.11).** Stan zadań (ostatni sukces, błędy z 7 dni, „spóźnione”, gdy sukces jest za stary: etap 2 > 30 min, newsy > 3 h w dzień, etap 1 > 13 h, rozliczenie > 14 h, kopia > 26 h), przerwy w pracy harmonogramu (luki etapu 2 > 40 min), mecze bez etapu 2, kredyty The Odds API (z logu), zużycie Gemini na newsy, kolejka newsów, ostatnia kopia bazy. Funkcje w `typerai/report.py` (`job_status`, `downtime`, `missed_stage2`, …).
+  - **Pierwszy odczyt:** od przeniesienia harmonogramu do domu (21.11) komputer nie pracował przez **326 z 441 h (74%)**, 19 przerw; w ostatnich 30 dniach 16 meczów bez etapu 2. To dziś największa strata danych testu na żywo – rozwiązanie jest po stronie komputera (nie usypiać w dni meczowe), a strona pozwala to sprawdzić od razu.
 - **Kopia bazy i dzienny limit Gemini dla newsów (punkty 1 i 2 przeglądu z 22.11).**
   - **Kopia:** nowe zadanie harmonogramu `backup` o 7:00 (nadrabiane po wybudzeniu): `db.daily_backup()` robi spójną kopię `typer_RRRR-MM-DD.db` do `config.BACKUP["dir"]` – domyślnie `OneDrive\TyperAI\kopie-bazy` (zmiana: `TYPERAI_BACKUP_DIR` w `.env`), trzyma 7 ostatnich (ok. 350 MB). Plik powstaje najpierw jako `.tmp`, więc OneDrive nie wyśle połowy kopii. Pierwsza kopia 9.12: 53,5 MB, 4,3 s, `integrity_check` ok. **Laptop:** brać najnowszą kopię z tego folderu jako `data/typer.db`.
   - **Limit newsów:** `NEWS["daily_llm_budget"] = 30` zapytań dziennie (liczone z `DECISION_LOG` od północy czasu polskiego), reszta limitu Gemini zostaje dla czatu. Artykuły starsze niż 3 dni (`classify_max_age_days`) są oznaczane „pominięty (stary)” bez zapytań, a kolejka idzie od najnowszych. Stan 9.12: z 404 w kolejce 291 zostanie pominiętych, 113 świeżych czeka.
