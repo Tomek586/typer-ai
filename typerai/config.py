@@ -19,6 +19,23 @@ FOOTBALL_DATA_TZ = "Europe/London"
 
 LEAGUE = "Ekstraklasa"
 
+# ---------------------------------------------------------------- RAG (docs/08, sekcja 8.4)
+# Korpus: data/rag/regulaminy/*.md (regulaminy bukmacherów) + słownik pojęć z docs/12-slownik.md.
+# Wyszukiwanie hybrydowe: BM25 (zawsze) + embeddingi mmlw w ChromaDB (jeśli zbudowano indeks:
+# python -m typerai.rag build), połączone metodą Reciprocal Rank Fusion.
+RAG = {
+    "corpus_dir": DATA_DIR / "rag",
+    "glossary": ROOT / "docs" / "12-slownik.md",
+    "chroma_dir": Path(os.getenv("TYPERAI_CHROMA", DATA_DIR / "chroma")),
+    "embedding_model": "sdadas/mmlw-retrieval-roberta-base",
+    "query_prefix": "zapytanie: ",      # wymagany przez model przy zapytaniach (karta modelu na Hugging Face)
+    "vectors": os.getenv("TYPERAI_RAG_VECTORS", "1") != "0",
+    "candidates": 20,                   # top N z każdej metody przed połączeniem
+    "rrf_k": 60,
+    "top_k": 5,
+    "max_chunk_chars": 1500,
+}
+
 # ---------------------------------------------------------------- model v1
 # Parametry z walidacji walk-forward 2023/24 + 2024/25 (evaluation/validate_v1.py):
 # ξ – ważenie czasem; w – waga modelu przy mieszaniu z rynkiem (1 = sam model, 0 = sam rynek)

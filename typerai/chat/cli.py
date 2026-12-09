@@ -16,7 +16,7 @@ from google import genai
 from google.genai import errors, types
 
 from typerai import config  # noqa: F401  (ładuje .env)
-from typerai.chat import numbers
+from typerai.chat import numbers, tools
 from typerai.chat.tools import TOOLS
 
 # Darmowy plan Gemini: ok. 20 zapytań dziennie NA MODEL, a pytanie z narzędziami zużywa 2–4 zapytania.
@@ -57,6 +57,13 @@ NEWSY
 14. Informacje z newsów (kontuzje, zawieszenia, zmiana trenera) podawaj z pewnością („oficjalne”, „doniesienia mediów”,
     „spekulacja”) i źródłem (tytuł artykułu). Newsy to kontekst – nie zmieniają prawdopodobieństw modelu ani typów.
     Jeśli narzędzie nie zwróciło faktów, powiedz, że w zebranych artykułach nie ma informacji o nieobecnościach.
+
+REGULAMINY I POJĘCIA
+15. Pytania o zasady zakładów (mecz przerwany, przełożony, walkower, zwrot stawki, dogrywka, AKO) i o znaczenie
+    pojęć – zawsze najpierw szukaj_w_dokumentach. Odpowiadaj tylko na podstawie zwróconych fragmentów
+    i przy każdej informacji podaj numer fragmentu w nawiasie, np. [1]. Zaznacz, którego bukmachera dotyczy zasada.
+16. Jeśli fragmenty nie odpowiadają na pytanie, powiedz wprost: „nie znalazłem tego w regulaminach”.
+    Nie uzupełniaj zasad z własnej wiedzy – regulaminy bukmacherów się różnią.
 
 ZAKRES
 11. Tematy: Ekstraklasa, kursy, zakłady, wyniki typera. Inne tematy – uprzejmie odmów.
@@ -168,6 +175,7 @@ def answer_question(session: "ChatSession", question: str) -> str:
     """Pytanie -> odpowiedź z kontrolą liczb: przy liczbach spoza narzędzi jedna próba poprawy, potem ostrzeżenie."""
     TOOL_LOG.clear()
     TRACE.clear()
+    tools.reset_doc_numbers()       # numery [n] fragmentów RAG od 1 w każdej odpowiedzi
     answer = session.send(question)
     bad = numbers.unverified(answer, TOOL_LOG)
     LAST_CHECK.clear()
@@ -179,7 +187,51 @@ def answer_question(session: "ChatSession", question: str) -> str:
         LAST_CHECK.update({"poprawka": True, "po_poprawce": bad})
         if len(bad) >= 2:
             answer += UNVERIFIED_NOTE.format(nums=", ".join(f"{x:g}" for x in bad[:6]))
-    return answer
+    return _with_sources(session, answer)
+
+
+DOC_TOOL = "szukaj_w_dokumentach"
+CITATION = re.compile(r"\[(\d{1,2})\]")
+SOURCES_CORRECTION = ("Odpowiedz ponownie na to samo pytanie, korzystając z fragmentów z szukaj_w_dokumentach: "
+                      "przy każdej informacji podaj numer fragmentu w nawiasie, np. [1]. Jeśli fragmenty "
+                      "nie odpowiadają na pytanie, powiedz to wprost.")
+
+
+def _doc_fragments() -> dict[int, dict]:
+    """Fragmenty z wyszukiwań w tej turze, według numeru (numeracja ciągła, więc numery się nie powtarzają)."""
+    out: dict[int, dict] = {}
+    for t in TRACE:
+        if t.get("narzedzie") == DOC_TOOL:
+            out.update({f["nr"]: f for f in t["wynik"].get("fragmenty", [])})
+    return out
+
+
+def sources_list(answer: str, fragments: dict[int, dict]) -> str:
+    """Lista źródeł z linkami dla fragmentów zacytowanych w odpowiedzi (docs/08, 8.4 „Generowanie”)."""
+    lines = []
+    for nr in sorted({int(n) for n in CITATION.findall(answer)}):
+        f = fragments.get(nr)
+        if f:
+            where = f" – {f['sekcja']}" if f["sekcja"] else ""
+            extra = "".join(x for x in (f" (stan na {f['stan_na']})" if f.get("stan_na") else "",
+                                        f": {f['url']}" if f.get("url") else ""))
+            lines.append(f"[{nr}] {f['dokument']}{where}{extra}")
+    return "\n\nŹródła:\n" + "\n".join(lines) if lines else ""
+
+
+def _with_sources(session: "ChatSession", answer: str) -> str:
+    """Guardrail G6 (docs/08, 8.6): odpowiedź z fragmentów RAG musi wskazywać źródła [n]; dopisuje listę źródeł."""
+    fragments = _doc_fragments()
+    if not fragments:
+        return answer
+    cited = bool(CITATION.search(answer))
+    LAST_CHECK.update({"zrodla_poprawka": False})
+    if not cited:
+        _say("  [kontrola źródeł: brak numerów [n] przy odpowiedzi z dokumentów – poprawka]")
+        answer = session.send(SOURCES_CORRECTION)
+        LAST_CHECK["zrodla_poprawka"] = True
+        fragments = _doc_fragments() or fragments
+    return answer + sources_list(answer, fragments)
 
 
 def main() -> None:
