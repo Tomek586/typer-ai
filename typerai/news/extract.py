@@ -160,12 +160,35 @@ def confirm_duplicate(conn, article_id: int, original_id: int, reliability: str)
                  (new, original_id, CERTAINTY_RANK[new]))
 
 
+NOT_HANDLED = """NOT EXISTS (SELECT 1 FROM decision_log d WHERE d.purpose = 'news_classify' AND d.ref_type = 'article'
+                                AND d.ref_id = a.id)"""
+
+
 def pending(conn: sqlite3.Connection, limit: int):
+    """Artykuły czekające na klasyfikację, od najnowszych (świeże newsy są ważniejsze przed meczem)."""
     return conn.execute(
-        """SELECT a.id, a.title, a.text, a.published_at, a.source, a.reliability, a.duplicate_of FROM news_article a
-           WHERE NOT EXISTS (SELECT 1 FROM decision_log d WHERE d.purpose = 'news_classify' AND d.ref_type = 'article'
-                             AND d.ref_id = a.id)
-           ORDER BY a.published_at LIMIT ?""", (limit,)).fetchall()
+        f"""SELECT a.id, a.title, a.text, a.published_at, a.source, a.reliability, a.duplicate_of FROM news_article a
+            WHERE {NOT_HANDLED} ORDER BY a.published_at DESC LIMIT ?""", (limit,)).fetchall()
+
+
+def skip_old(conn: sqlite3.Connection, now: datetime) -> int:
+    """Artykuły starsze niż NEWS["classify_max_age_days"] oznaczamy jako pominięte – bez zapytań do LLM."""
+    since = _iso(now - timedelta(days=config.NEWS["classify_max_age_days"]))
+    cur = conn.execute(
+        f"""INSERT INTO decision_log (purpose, engine, model, ref_type, ref_id, state, questions, answers, decision,
+            created_at) SELECT 'news_classify', 'none', '-', 'article', a.id, '{{}}', '{{}}', '{{}}', 'too_old', ?
+            FROM news_article a WHERE a.published_at < ? AND {NOT_HANDLED}""", (_iso(now), since))
+    return cur.rowcount
+
+
+def llm_used_today(conn: sqlite3.Connection, now: datetime) -> int:
+    """Zapytania LLM na newsy od północy czasu polskiego (dzienny budżet, docs/DZIENNIK.md 22.11)."""
+    from zoneinfo import ZoneInfo
+
+    midnight = now.astimezone(ZoneInfo("Europe/Warsaw")).replace(hour=0, minute=0, second=0, microsecond=0)
+    return conn.execute(
+        """SELECT COUNT(*) FROM decision_log WHERE purpose = 'news_classify' AND engine != 'none'
+           AND created_at >= ?""", (_iso(midnight),)).fetchone()[0]
 
 
 def _mark(conn, article_id: int, decision: str) -> None:
@@ -174,11 +197,19 @@ def _mark(conn, article_id: int, decision: str) -> None:
                  (article_id, decision, _iso(datetime.now(timezone.utc))))
 
 
-def process(conn: sqlite3.Connection, engine: DecisionEngine, limit: int = 10) -> dict:
-    """Klasyfikuje do `limit` nowych artykułów (limit chroni darmowe limity LLM). Zwraca liczniki."""
+def process(conn: sqlite3.Connection, engine: DecisionEngine, limit: int = 10, now: datetime | None = None) -> dict:
+    """Klasyfikuje do `limit` nowych artykułów, w ramach dziennego budżetu zapytań LLM. Zwraca liczniki."""
+    now = now or datetime.now(timezone.utc)
     names = dict(conn.execute("SELECT id, name FROM team").fetchall())
     teams = current_teams(conn)
-    stats = {"artykulow": 0, "duplikatow": 0, "bez_druzyny": 0, "faktow": 0}
+    stats = {"artykulow": 0, "duplikatow": 0, "bez_druzyny": 0, "faktow": 0, "pominietych_starych": skip_old(conn, now)}
+    conn.commit()
+    left = config.NEWS["daily_llm_budget"] - llm_used_today(conn, now)
+    stats["budzet_pozostaly"] = max(left, 0)
+    if left <= 0:
+        stats["przerwano"] = "dzienny budżet zapytań LLM wyczerpany"
+        return stats
+    limit = min(limit, left)
     for article_id, title, text, published, source, reliability, duplicate_of in pending(conn, limit):
         stats["artykulow"] += 1
         if duplicate_of:

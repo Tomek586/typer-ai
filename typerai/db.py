@@ -233,6 +233,23 @@ def backup(dest: Path | str, src: Path | str | None = None) -> Path:
     return dest
 
 
+def daily_backup(directory: Path | str | None = None, keep: int | None = None, today: str | None = None) -> Path:
+    """Kopia dnia `typer_RRRR-MM-DD.db` w folderze kopii; zostaje `keep` najnowszych.
+
+    Kopia powstaje najpierw jako plik tymczasowy, więc synchronizacja z chmurą nie wyśle połowy pliku.
+    """
+    from datetime import date
+
+    directory = Path(directory or config.BACKUP["dir"])
+    keep = keep or config.BACKUP["keep"]
+    dest = directory / f"typer_{today or date.today().isoformat()}.db"
+    tmp = backup(dest.with_suffix(".tmp"))
+    tmp.replace(dest)
+    for old in sorted(directory.glob("typer_????-??-??.db"))[:-keep]:
+        old.unlink()
+    return dest
+
+
 if __name__ == "__main__":
     import argparse
 

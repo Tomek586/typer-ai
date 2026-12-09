@@ -20,6 +20,9 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ## 2026-12-09
 
+- **Kopia bazy i dzienny limit Gemini dla newsów (punkty 1 i 2 przeglądu z 22.11).**
+  - **Kopia:** nowe zadanie harmonogramu `backup` o 7:00 (nadrabiane po wybudzeniu): `db.daily_backup()` robi spójną kopię `typer_RRRR-MM-DD.db` do `config.BACKUP["dir"]` – domyślnie `OneDrive\TyperAI\kopie-bazy` (zmiana: `TYPERAI_BACKUP_DIR` w `.env`), trzyma 7 ostatnich (ok. 350 MB). Plik powstaje najpierw jako `.tmp`, więc OneDrive nie wyśle połowy kopii. Pierwsza kopia 9.12: 53,5 MB, 4,3 s, `integrity_check` ok. **Laptop:** brać najnowszą kopię z tego folderu jako `data/typer.db`.
+  - **Limit newsów:** `NEWS["daily_llm_budget"] = 30` zapytań dziennie (liczone z `DECISION_LOG` od północy czasu polskiego), reszta limitu Gemini zostaje dla czatu. Artykuły starsze niż 3 dni (`classify_max_age_days`) są oznaczane „pominięty (stary)” bez zapytań, a kolejka idzie od najnowszych. Stan 9.12: z 404 w kolejce 291 zostanie pominiętych, 113 świeżych czeka.
 - **Przegląd i scalenie PR #13 (RAG, Adam).** Testy 173 + nowy; wyszukiwanie BM25 na 233 fragmentach zwraca właściwe paragrafy w top 3 dla 6 typowych pytań; czat (Gemini lite, 1,8 s) na pytanie o przerwany mecz w STS odpowiedział zgodnie z pkt 15.1.3–15.1.4, z [1] i linkiem do PDF.
   - **Poprawiony błąd G6:** przy dwóch wyszukiwaniach w jednej odpowiedzi (regulamin + słownik) oba liczyły fragmenty od [1], więc lista „Źródła” wskazywała zły dokument. Teraz numeracja jest ciągła w ramach odpowiedzi (`tools.reset_doc_numbers()` w `answer_question`), z testem.
   - **Uzgodnione:** format wyniku `szukaj_w_dokumentach` zgodny z resztą narzędzi – zatwierdzony; korpus zostaje w `data/rag/` jako wyjątek opisany w CONTRIBUTING.

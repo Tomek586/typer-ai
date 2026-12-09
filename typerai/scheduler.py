@@ -23,6 +23,8 @@ JOBS = {
     "settle": {"at": ["10:30", "23:45"]},
     # newsy co 2 godziny w ciągu dnia (docs/05, 5.2): pobranie RSS + klasyfikacja do 10 artykułów przez LLM
     "news": {"at": ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]},
+    # codzienna kopia bazy (config.BACKUP); nadrabiana po wybudzeniu jak pozostałe zadania o stałych godzinach
+    "backup": {"at": ["07:00"]},
 }
 
 
@@ -42,6 +44,8 @@ def _run(name: str) -> None:
         elif name == "settle":
             cmd_settle(conn, fetch=True)   # zamyka własne połączenie
             conn = db.connect()
+        elif name == "backup":
+            print(f"Kopia bazy: {db.daily_backup()}", flush=True)
         elif name == "news":
             from typerai.collectors import news
             from typerai.decision.engine import LLMEngine

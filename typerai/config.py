@@ -88,6 +88,14 @@ NEWS_SOURCES = [
     {"name": "sport-pl", "feed": "https://www.sport.pl/pub/rss/sport.htm", "reliability": "medialne"},
     {"name": "weszlo", "feed": "https://weszlo.com/feed/", "reliability": "medialne"},
 ]
+# Codzienna kopia bazy (zadanie „backup” harmonogramu): domyślnie do OneDrive, żeby historia testu na żywo
+# i kursów The Odds API (nie do pobrania ponownie) nie istniała tylko w jednym pliku. Laptop bierze stąd najnowszą kopię.
+BACKUP = {
+    "dir": Path(os.getenv("TYPERAI_BACKUP_DIR")
+                or (Path(os.environ["OneDrive"]) / "TyperAI" / "kopie-bazy" if os.getenv("OneDrive") else DATA_DIR / "kopie")),
+    "keep": 7,                  # liczba trzymanych kopii (po jednej dziennie)
+}
+
 NEWS = {
     "max_age_days": 7,          # starsze artykuły pomijamy
     "min_chars": 300,           # krótszy tekst = sam tytuł lub zajawka
@@ -95,6 +103,8 @@ NEWS = {
     "simhash_max_distance": 3,  # odległość Hamminga ≤ 3 = duplikat
     "dedup_hours": 48,          # z iloma godzinami wstecz porównujemy duplikaty
     "max_classify_per_run": 10, # artykułów klasyfikowanych przez LLM w jednym przebiegu (darmowe limity Gemini)
+    "daily_llm_budget": 30,     # zapytań LLM na newsy dziennie – reszta limitu Gemini zostaje dla czatu
+    "classify_max_age_days": 3, # starszych artykułów nie klasyfikujemy (nieaktualne przed kolejnym meczem)
 }
 # Wstępny filtr: rdzenie nazw drużyn w polskiej odmianie („Legii”, „Lechem”, „Rakowa”). Pułapki: Lechia to nie Lech,
 # „Wisła” bez miasta może oznaczać obie Wisły (rozstrzyga klasyfikacja LLM).
