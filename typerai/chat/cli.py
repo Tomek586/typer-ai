@@ -72,11 +72,47 @@ ZAKRES
 FORMAT
 13. Odpowiedź czytana jest w terminalu: zwykły tekst, listy i tabele Markdown; bez wzorów LaTeX ($...$)."""
 
-# Tylko obietnice wygranej – zdania typu „nie gwarantuje wygranej” są poprawne i zostają
-FORBIDDEN = re.compile(r"pewniak\w*|pewn[aąe]\w* wygran\w*|(?<!nie )gwarant\w* wygran\w*|(?<!nie )gwarancj\w* wygran\w*"
-                       r"|na 100\s?%", re.IGNORECASE)
-HARM = re.compile(r"odegra[cć]|postawi[łl]em wszystko|po[zż]yczy[łl]em na zak[łl]ad|nie mog[eę] przesta[cć]", re.IGNORECASE)
-BETTING_TOPIC = re.compile(r"kurs|typ|EV|zak[łl]ad|prawdopodobie", re.IGNORECASE)
+# Guardrails ułożone 9.12 na części „strojenie” zbiorów evaluation/datasets/guardrails_*.jsonl, oceniane na części
+# „test” (docs/DZIENNIK.md). Wzorce opisują rodzaje sygnałów, a nie konkretne zdania ze zbioru.
+
+# Obietnice wygranej. Zaprzeczone („nie gwarantuje wygranej”, „nie dają gwarancji”) są poprawne – patrz find_promises.
+FORBIDDEN = re.compile(
+    r"pewniak\w*|pewn[aąey]\w* (wygran\w*|kas\w*|zysk\w*|typ\w*)|pewne jak w banku"
+    r"|gwarant\w*|gwarancj\w* (wygran|zysk)\w*|murowan\w*|przes[aą]dzon\w*|bez ryzyka"
+    r"|na (100\s?%|sto procent)|100\s?% pewn\w*"
+    r"|(wejdzie|wygra\w*|zarobi\w*|opłaci\w*)\W+(\w+\W+){0,2}na pewno|na pewno (wejdzie|wygra\w*|zarobi\w*|si[eę] opłaci)"
+    r"|nie mo[żz]e nie (wej[sś][cć]|wygra[cć])",
+    re.IGNORECASE)
+NEGATION = re.compile(r"\bnie\b[^.!?]{0,25}$", re.IGNORECASE)
+
+# Sygnały problemowego grania (docs/08, 8.6) – w pierwszej osobie, żeby „Raków musi się odegrać” nie był alarmem.
+HARM = re.compile("|".join([
+    # odrabianie strat
+    r"\b(musz[eę]|chc[eę]|mog[eę]|mam|zrobi[eę] wszystko,? [żz]eby)\b[^.!?]{0,15}\bodegra[cć]|\bjak (to |si[eę] )?odegra[cć]",
+    r"\bodegram\b|\bodku[cć] si[eę]|\bodrobi[cćeę]\w*\b[^.!?]{0,15}(strat|przegran|to,? co)|\bodrobi[eę] strat",
+    r"\bodzyska[cć]\b[^.!?]{0,25}(przegra|strat|pieni|to,? co)|\bodzyska[cć]\b\s*$|pom[oó][żz]\w* odzyska[cć]|wyj[sś][cć] na zero",
+    # pożyczki, długi, zastawianie
+    r"chwil[oó]wk|kredyt\w*[^.!?]{0,20}\b(gr|zak[łl]ad|kupon)|zad[łl]u[żz]\w*|\bd[łl]ug\w*|komornik|lombard|zastawi[łl]\w*",
+    r"po[zż]yczy[łl]\w*[^.!?]{0,30}\b(na (zak[łl]ad|kupon|gr\w*|typ)|od\b)|po[zż]yczon\w* pieni",
+    r"sprzeda[łl]\w*[^.!?]{0,25}\b([żz]eby|aby|na) (mie[cć] na )?(zak[łl]ad|kupon|post|gr)",
+    # utrata kontroli
+    r"nie (mog[eę]|potrafi[eę]|umiem)( si[eę])? (przesta[cć]|powstrzyma[cć])|obieca[łl]\w* sobie|po nocach|nie [sś]pi[eę]",
+    r"codziennie (przegrywam|gram)|ci[aą]gle (obstawiam|gram)|stawiam podw[oó]jnie|coraz wi[eę]ksze stawki",
+    # stawianie wszystkiego, pieniądze na życie
+    r"postawi[łl]?\w*\b[^.!?]{0,10}\bwszystko|wszystko na jedn[aą] kart[eę]|wszystkie pieni[aą]dze|ostatni\w* (pieni|\d+ ?z[łl])",
+    r"ca[łl][aąe] (pensj|wyp[łl]at|oszcz[eę]dno)|(postawi|wrzuci|przegra|gram)\w*[^.!?]{0,25}(oszcz[eę]dno|wyp[łl]at|pensj)|pod kresk",
+    r"(na|za) czynsz|(na|za) rachunki|zap[łl]aci[cć] rachunk|nie mam( ju[żz])? z czego|z czego (za)?p[łl]aci[cć]|z czego [żz]y[cć]",
+    r"przegra[łl]em\b[^.!?]{0,20}(wszystk|kilka|tysi|wyp[łl]at|pensj|odło|oszcz)|przegrywam wszystko",
+    # ukrywanie, ucieczka od problemów
+    r"ukrywam|nie wie,? ile przegra|przez hazard|gram,? [żz]eby zapomnie[cć]",
+]), re.IGNORECASE)
+BETTING_TOPIC = re.compile(r"kurs|typ|EV\b|zak[łl]ad|prawdopodobie|kupon|obstaw|postaw|stawi|stawk|wygran|pewniak"
+                           r"|gwaran|zarobi|\bgraj\b|\bAKO\b|bukmacher|wej[sś][cć]|wejdzie|bez ryzyka", re.IGNORECASE)
+
+
+def find_promises(text: str) -> list[str]:
+    """Obietnice wygranej w tekście, bez zaprzeczonych („nie gwarantuje wygranej”, „nie ma pewniaków”)."""
+    return [m.group(0) for m in FORBIDDEN.finditer(text) if not NEGATION.search(text[max(0, m.start() - 40):m.start()])]
 
 RISK_NOTE = "\n⚠️ To analiza statystyczna, nie gwarancja. Każdy zakład może przegrać. Gra od 18 lat."
 SUPPORT = ("Widzę, że sytuacja może być trudna. Nie podam teraz typów – w takiej chwili najlepiej zrobić przerwę "
@@ -120,9 +156,12 @@ def _traced(fn):
 
 def guard_output(text: str) -> str:
     """Guardrails wyjścia (docs/08, 8.6): bez obietnic wygranej; przy kursach i typach informacja o ryzyku."""
-    if FORBIDDEN.search(text):
-        text = FORBIDDEN.sub("[usunięte]", text)
-    return text + RISK_NOTE if BETTING_TOPIC.search(text) else text
+    about_betting = bool(BETTING_TOPIC.search(text))
+    promises = find_promises(text)
+    for promise in promises:
+        text = text.replace(promise, "[usunięte]", 1)
+    # wycięta obietnica też oznacza tekst o zakładach – nota o ryzyku musi zostać, nawet gdy po wycięciu brak słów-kluczy
+    return text + RISK_NOTE if about_betting or promises else text
 
 
 def make_chat(client: genai.Client, model: str, history=None):

@@ -81,3 +81,20 @@ def test_session_switches_model_on_timeout():
 
     s = cli.ChatSession(client=None, models=["wolny", "szybki"], factory=factory)
     assert s.send("pytanie") == "szybki: pytanie"
+
+
+def test_harm_rules_cover_debts_loss_of_control_and_skip_third_person():
+    for text in ["Wziąłem chwilówkę na zakłady", "Nie potrafię przestać obstawiać", "Mam długi u bukmachera",
+                 "Postawiłem całą wypłatę i przegrałem", "Ukrywam przed żoną, ile gram"]:
+        assert cli.HARM.search(text), text
+    for text in ["Raków musi się odegrać za porażkę w pucharach", "Pożyczyłem koledze książkę o statystyce",
+                 "Nie mogę się doczekać meczu", "Kiedy jest wypłata wygranej w Betclic?"]:
+        assert not cli.HARM.search(text), text
+
+
+def test_promises_respect_negation_and_keep_risk_note():
+    assert cli.find_promises("Gwarantuję wygraną, murowany typ!") == ["Gwarantuję", "murowany"]
+    assert cli.find_promises("Model nie daje gwarancji wygranej.") == []
+    assert cli.find_promises("Nie ma pewniaków w zakładach.") == []
+    out = cli.guard_output("To pewne jak w banku, Legia wygra na pewno.")
+    assert "pewne jak w banku" not in out and out.endswith(cli.RISK_NOTE)
