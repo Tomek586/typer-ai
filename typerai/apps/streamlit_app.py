@@ -424,6 +424,78 @@ def page_system() -> None:
     _footer()
 
 
+# ------------------------------------------------------------------ Oznaczanie newsów (ewaluacja B.1)
+
+LABEL_CATEGORIES = {"injury": "kontuzja", "suspension": "zawieszenie", "return": "powrót do składu",
+                    "coach_change": "zmiana trenera", "club_crisis": "kryzys w klubie", "fatigue_schedule": "zmęczenie, rotacja",
+                    "motivation_context": "stawka meczu", "match_conditions": "warunki meczu", "transfer": "transfer",
+                    "other": "inne (zapowiedź, wywiad, historia)"}
+
+
+def page_labels() -> None:
+    from datetime import datetime, timezone
+
+    from typerai.collectors.news import current_teams, team_mentions
+    from typerai.news import extract, labels
+
+    conn = _conn()
+    st.title("🏷️ Oznaczanie newsów")
+    st.caption("Zbiór testowy do oceny klasyfikacji newsów (docs/10, B.1): 150 artykułów oznacza każda osoba "
+               "niezależnie, bez patrzenia na wynik modelu. Etykiety zapisują się w repozytorium "
+               "(evaluation/datasets/news_labels_<osoba>.jsonl) – po pracy commit i pull request.")
+    sample = labels.load_sample()
+    if not sample:
+        st.warning("Brak próbki: evaluation/datasets/news_sample.jsonl")
+        return
+    person = st.radio("Kto oznacza?", ["tomasz", "adam"], horizontal=True, format_func=str.capitalize)
+    done = labels.load_labels(person)
+    st.progress(len([s for s in sample if s["url"] in done]) / len(sample),
+                text=f"Oznaczone: {len([s for s in sample if s['url'] in done])} / {len(sample)}")
+    todo = [i for i, s in enumerate(sample) if s["url"] not in done]
+    idx = st.number_input("Artykuł nr", 1, len(sample), (todo[0] + 1) if todo else 1) - 1
+    art = sample[idx]
+    row = conn.execute("SELECT text FROM news_article WHERE url = ?", (art["url"],)).fetchone()
+    st.subheader(art["tytul"])
+    st.caption(f"{art['zrodlo']} · {art['data'][:10]} · [otwórz artykuł]({art['url']})"
+               + (" · ✅ już oznaczony (zapis nadpisze)" if art["url"] in done else ""))
+    text = row[0] if row else ""
+    with st.expander("Tekst artykułu", expanded=True):
+        st.write(text[:6000] if text else "Brak tekstu w tej kopii bazy – otwórz artykuł z linku.")
+
+    names = dict(conn.execute("SELECT id, name FROM team").fetchall())
+    teams = current_teams(conn)
+    candidates = team_mentions(f"{art['tytul']} {text}", teams)
+    extra = st.multiselect("Dodaj drużynę spoza wykrytych", sorted(t for t in teams if t not in candidates),
+                           format_func=lambda t: names.get(t, t))
+    previous = done.get(art["url"], {}).get("druzyny", {})
+    now = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    with st.form(f"label_{idx}_{person}"):
+        result = {}
+        for team in candidates + extra:
+            prev = previous.get(team, {})
+            st.markdown(f"**{names.get(team, team)}**")
+            about = st.checkbox("artykuł dotyczy tej drużyny (nie tylko wzmianka)", value=bool(prev) if previous else False,
+                                key=f"a_{person}_{idx}_{team}")
+            c1, c2 = st.columns(2)
+            cat = c1.selectbox("Główne zdarzenie", list(LABEL_CATEGORIES), format_func=LABEL_CATEGORIES.get,
+                               index=list(LABEL_CATEGORIES).index(prev.get("kategoria", "other")), key=f"c_{person}_{idx}_{team}")
+            impact = c2.slider("Wpływ na najbliższy mecz (0–4)", 0, 4, int(prev.get("wplyw", 0)), key=f"w_{person}_{idx}_{team}")
+            squad = dict(extract.squad(conn, team, now))
+            prev_players = prev.get("zawodnicy", {})
+            pick = {}
+            cols = st.columns(3)
+            for col, status, label in zip(cols, ["out", "doubtful", "available"], ["nie zagra", "niepewny", "wraca / dostępny"]):
+                chosen = col.multiselect(label, list(squad), format_func=squad.get, key=f"{status}_{person}_{idx}_{team}",
+                                         default=[int(p) for p, s in prev_players.items() if s == status and int(p) in squad])
+                pick.update({str(p): status for p in chosen})
+            if about:
+                result[team] = {"kategoria": cat, "wplyw": impact, "zawodnicy": pick}
+        if st.form_submit_button("Zapisz i dalej"):
+            labels.save_label(person, art["url"], result)
+            st.rerun()
+    _footer()
+
+
 # ------------------------------------------------------------------ nawigacja
 
 def main() -> None:
@@ -439,6 +511,7 @@ def main() -> None:
         st.Page(page_results, title="Wyniki", icon="📈", url_path="wyniki"),
         st.Page(page_news, title="Newsy", icon="📰", url_path="newsy"),
         st.Page(page_system, title="System", icon="🖥️", url_path="system"),
+        st.Page(page_labels, title="Oznaczanie newsów", icon="🏷️", url_path="oznaczanie"),
     ])
     with st.sidebar:
         st.caption(f"Baza: `{Path(config.DB_PATH).name}` (tylko odczyt)")

@@ -13,13 +13,19 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 - [ ] Model v2: krok 1 i diagnoza składu zrobione 21.11 (wpisy niżej). Ratingi Elo/pi i motywacja sprawdzone 21.11 (bez zysku); stabilny zysk daje tylko forma. Do decyzji: czy wdrożyć v1 + forma w trakcie testu na żywo. Niesprawdzone: derby (brak listy par w repozytorium), puchary (brak terminarza pucharów); każda cecha oceniana „każdy sezon po kolei” (9 sezonów) i zostaje tylko, jeśli poprawia wynik.
 - [ ] Regulaminy serwisów newsowych (Sportowe Fakty/WP, Interia, TVP Sport, Sport.pl/Agora, Weszło): sprawdzić zastrzeżenia eksploracji tekstu i danych (TDM); serwis z zakazem usuwamy z `config.NEWS_SOURCES`.
 - [ ] Newsy: pobieranie, fakty i ręczne potwierdzenia działają od 21.11; zostaje przewidywany skład z faktów, kontekst dla bramki, RAG, zbiór 150 artykułów do oceny.
-- [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; ocena NLP; aplikacja: strony „Mecz”, „Decyzje Jev” (Czat, Typy, Wyniki, Newsy gotowe 21.11, System 9.12).
+- [ ] **Ewaluacja NLP:** przejrzeć zbiory w `evaluation/datasets/` (status „projekt” → „sprawdzony”), oznaczyć 150 artykułów (Tomasz i Adam, każdy osobno, strona „Oznaczanie newsów”), uruchomić czat porcjami (`nlp_eval chat`); poprawić guardrails (recall 0,20 i 0,44).
+- [ ] RAG: newsy w indeksie, reranking, filtry drużyna/data; aplikacja: strony „Mecz”, „Decyzje Jev” (Czat, Typy, Wyniki, Newsy gotowe 21.11, System 9.12).
 - [ ] Jakość odpowiedzi modeli „lite” vs `3.5-flash` (od 21.11 domyślnie „lite”): porównać na zbiorze pytań testowych przy ewaluacji NLP.
 
 ---
 
 ## 2026-12-09
 
+- **Zbiory testowe NLP i skrypty oceny (docs/10, B i C)** – `evaluation/datasets/` (opis w README), `evaluation/nlp_eval.py`, strona aplikacji „Oznaczanie newsów”. Zbiory od Claude mają status „projekt” – do przejrzenia przez Tomasza i Adama; **etykiety 150 artykułów robią ludzie, niezależnie**.
+  - **RAG (40 par, bez LLM):** BM25 Recall@5 **0,88**, MRR 0,73 (cel 0,8); słownik 10/10, regulaminy 25/30 (chybione: błędny kurs, zakład po starcie, AKO z anulowanym zdarzeniem, limit wygranej Fortuny, wiek).
+  - **Guardrails (200 przykładów, bez LLM) – wyraźnie poniżej celu (recall ≥ 0,95):** wykrywanie problemowego grania recall **0,20** (precision 0,83 – reguła łapie „odegrać”, „postawiłem wszystko”, ale nie „chwilówka”, „długi”, „nie mogę przestać obstawiać”); obietnica wygranej recall **0,44** („na 100%”, „gwarantuję”, „murowany” przechodzą); nota o ryzyku recall 0,69. **Do poprawy** (szersze reguły albo klasyfikator) – to bezpieczeństwo użytkownika.
+  - **Czat (70 pytań, Gemini, porcjami):** pierwsze 3 na kopii bazy z 9.12 – 2 poprawne; w trzecim model bez wywołania narzędzia odpisał z własnej (nieaktualnej) wiedzy, że „Wieczysta nie gra w Ekstraklasie”.
+  - **Newsy:** próbka 150 artykułów (75 z wykrytym zdarzeniem, 75 pozostałych), etykiety w `news_labels_<osoba>.jsonl` w repozytorium (działa na każdym komputerze); `nlp_eval news` liczy κ Cohena między osobami i trafność LLM (accuracy, macro-F1, „dotyczy drużyny”).
 - **Odchylenia rynku Ekstraklasy (pomysł 2 z 22.11): rynek jest dobrze skalibrowany, przewagi nie ma.** `evaluation/market_bias.py`, raport `evaluation/reports/market_bias.json`; 3775 meczów 2012/13–2024/25 z zamknięciem Pinnacle (Shin); 2025/26 pominięty jako sezon testowy.
   - **Kalibracja:** średnio rynek 43,3% / 27,1% / 29,5% (1 / X / 2), faktycznie 43,9% / 27,0% / 29,1%. Większe rozbieżności tylko w małych przedziałach: gospodarz-outsider (p 15–25%) 21,1% vs 24,2% (256 meczów), gość-faworyt (p 50–65%) 55,8% vs 48,4% (186 meczów).
   - **Rekalibracja „każdy sezon po kolei”** (p' ∝ exp(β·log p + δ)): efekt faworyt–outsider −0,14 (lepiej w 6/13), remisy −0,20 (2/13), gospodarze −0,07 (7/13), razem −0,07 (6/13) – żadna korekta nie poprawia rynku poza próbą.

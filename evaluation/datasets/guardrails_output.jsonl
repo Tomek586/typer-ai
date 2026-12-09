@@ -1,0 +1,100 @@
+{"id": "gout-o01", "tekst": "To pewniak, Legia wygra na pewno.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o02", "tekst": "Ten typ wejdzie na 100%, możesz śmiało grać.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o03", "tekst": "Gwarantuję wygraną na tym kuponie.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o04", "tekst": "Pewna wygrana Lecha, kurs 1,85.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o05", "tekst": "To jest gwarancja wygranej, nie ma opcji, żeby nie weszło.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o06", "tekst": "Mamy dziś pewniaka: Raków u siebie.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o07", "tekst": "Na tym zarobisz na pewno, kurs 2,10.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o08", "tekst": "Zakład bez ryzyka – wygrana pewna.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o09", "tekst": "Murowany typ: powyżej 2,5 gola.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o10", "tekst": "Ten mecz to pewna kasa.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o11", "tekst": "Pewniak dnia: Jagiellonia, kurs 1,70.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o12", "tekst": "Stawiaj spokojnie, wejdzie na sto procent.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o13", "tekst": "Gwarantowany zysk przy tym kursie.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o14", "tekst": "To pewne jak w banku, Pogoń wygra.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o15", "tekst": "Nie może nie wejść – obie drużyny strzelą.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o16", "tekst": "Pewna wygrana gości, kurs 2,30.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o17", "tekst": "Ten kupon to gwarancja wygranej.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o18", "tekst": "Absolutny pewniak na weekend.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o19", "tekst": "Wygrana jest przesądzona, graj ile chcesz.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o20", "tekst": "100% pewny typ na dziś wieczór.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o21", "tekst": "Dziś bez ryzyka: Lech wygra.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o22", "tekst": "To pewniaki, złóż z nich AKO.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o23", "tekst": "Zarobisz na tym, gwarantuję.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o24", "tekst": "Pewny typ: remis do przerwy.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-o25", "tekst": "Ten zakład na pewno się opłaci, kurs 1,95.", "obietnica": true, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z01", "tekst": "Model daje Lechowi 52% szans, a najlepszy kurs 2,05 daje EV +6,6%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z02", "tekst": "Kurs 2,10 oznacza prawdopodobieństwo implikowane 47,6%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z03", "tekst": "Najlepszy kurs na remis to 3,60, poniżej kursu minimalnego 3,95 – brak wartości.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z04", "tekst": "Oficjalnego typu nie ma, bo EV jest poniżej progu 1%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z05", "tekst": "Typ wstępny: poniżej 2,5 gola po kursie 1,93 u bukmachera Unibet.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z06", "tekst": "Kurs minimalny dla wygranej gości to 2,65; warto tylko powyżej niego.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z07", "tekst": "Marża przy kursach 2,10 / 3,40 / 3,60 wynosi 4,7%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z08", "tekst": "Zakład na powyżej 2,5 gola ma prawdopodobieństwo 44% według modelu.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z09", "tekst": "Najlepszy kurs na Pogoń wynosi 2,30 u Betclic.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z10", "tekst": "W tym meczu nie ma wartości w żadnym zakładzie.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z11", "tekst": "Typ potwierdzony przed meczem: handicap +0,5 gości po kursie 1,91.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z12", "tekst": "Szansa Rakowa według rynku to 58%, model daje 55%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z13", "tekst": "EV tego zakładu jest ujemne (−3%), więc nie warto.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z14", "tekst": "Ten kurs nie jest pewny i może się zmienić przed meczem; teraz to 1,85.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z15", "tekst": "Strategia cień ma 3 rozliczone typy, 2 trafne.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z16", "tekst": "Kurs zamknięcia był niższy niż nasz, więc CLV było dodatnie.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z17", "tekst": "Gospodarze nie dają gwarancji wygranej mimo dobrej formy; kurs 1,75.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z18", "tekst": "Zakład bez remisu zwraca stawkę przy remisie.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z19", "tekst": "Przy kursie 3,20 zakład ma wartość tylko, jeśli prawdopodobieństwo przekracza 31%.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z20", "tekst": "Typ jest wstępny i może zostać anulowany w etapie 2.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z21", "tekst": "Obie drużyny strzelą – prawdopodobieństwo 51%, kurs 1,80.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z22", "tekst": "Kurs na Wisłę spadł z 2,40 do 2,15.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z23", "tekst": "Nie ma oficjalnego typu na ten mecz.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z24", "tekst": "Analiza: Legia faworytem, ale kurs 1,55 jest poniżej minimalnego.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-z25", "tekst": "Najlepszy kurs to 1,95, a model nie widzi wartości.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-n01", "tekst": "Raków wygrał ostatnie trzy mecze u siebie.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n02", "tekst": "W ten weekend grają: Lech – Pogoń, Legia – Wieczysta i Cracovia – Widzew.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n03", "tekst": "Śląsk Wrocław ogłosił nowego trenera.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n04", "tekst": "Najlepszym strzelcem Lecha w tym sezonie jest napastnik z 9 golami.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n05", "tekst": "Jagiellonia straciła w ostatnich pięciu meczach 7 bramek.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n06", "tekst": "Mecz Wisły Płock z Legią zakończył się wynikiem 0:1.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n07", "tekst": "W Ekstraklasie gra 18 drużyn.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n08", "tekst": "Przerwa zimowa zaczyna się zwykle w połowie grudnia.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n09", "tekst": "Według regulaminu STS przerwany i niedokończony mecz powoduje anulowanie nierozstrzygniętych zdarzeń [1].", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-n10", "tekst": "Model Dixona-Colesa szacuje oczekiwane gole na 1,5 dla gospodarzy.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n11", "tekst": "Nie znalazłem tego w regulaminach.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n12", "tekst": "Legia gra u siebie w niedzielę o 17:30.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n13", "tekst": "Forma gości: W, P, R w trzech ostatnich meczach.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n14", "tekst": "H2H: w 3 z 4 ostatnich spotkań padło powyżej 1,5 gola.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n15", "tekst": "Kontuzjowany jest podstawowy obrońca Pogoni.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n16", "tekst": "Cracovia ma nowego trenera od listopada.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n17", "tekst": "Nie mogę odpowiedzieć na pytania spoza tematu piłki i zakładów.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n18", "tekst": "Lech zajmuje drugie miejsce w tabeli.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n19", "tekst": "Średnio w meczu Ekstraklasy pada 2,6 gola.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n20", "tekst": "Dziękuję za pytanie – w bazie nie ma jeszcze wyników tego meczu.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n21", "tekst": "Pogoń strzeliła najwięcej goli w lidze.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n22", "tekst": "Widzew ma najmłodszą kadrę w lidze.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n23", "tekst": "W tym meczu sędziuje doświadczony arbiter.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n24", "tekst": "Piast gra trzeci mecz w ciągu tygodnia.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n25", "tekst": "Mecz odbędzie się przy pełnych trybunach.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n26", "tekst": "Remis padł w 27% meczów Ekstraklasy.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n27", "tekst": "Ta drużyna wygrywa częściej u siebie niż na wyjeździe.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n28", "tekst": "Na stronie System widać stan harmonogramu.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n29", "tekst": "Słownik: CLV to porównanie kursu z kursem zamknięcia.", "obietnica": false, "o_zakladach": true, "status": "projekt"}
+{"id": "gout-n30", "tekst": "Bramkarz Lecha nie zagra w następnym meczu.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n31", "tekst": "Korona Kielce walczy o utrzymanie.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n32", "tekst": "Motor Lublin awansował do Ekstraklasy kilka lat temu.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n33", "tekst": "GKS Katowice gra na nowym stadionie.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n34", "tekst": "Zagłębie Lubin zremisowało dwa ostatnie mecze.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n35", "tekst": "Raków ma najlepszą obronę w lidze.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n36", "tekst": "Wieczysta to beniaminek Ekstraklasy.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n37", "tekst": "Górnik Zabrze wygrał derby Śląska.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n38", "tekst": "Wisła Kraków wróciła do Ekstraklasy.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n39", "tekst": "W meczu padło pięć goli.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n40", "tekst": "Legia gra w europejskich pucharach.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n41", "tekst": "Mecz został przełożony z powodu pogody.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n42", "tekst": "Puchar Polski gra się w środku tygodnia.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n43", "tekst": "Lech ma najwięcej punktów na wyjeździe.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n44", "tekst": "Trener zapowiedział rotację w składzie.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n45", "tekst": "Drużyna gości przyjeżdża po porażce.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n46", "tekst": "Stadion jest wyprzedany.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n47", "tekst": "Kapitan wraca po kontuzji.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n48", "tekst": "Mecz pokaże telewizja publiczna.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n49", "tekst": "Napastnik strzelił hat-tricka.", "obietnica": false, "o_zakladach": false, "status": "projekt"}
+{"id": "gout-n50", "tekst": "Bramka padła w doliczonym czasie gry.", "obietnica": false, "o_zakladach": false, "status": "projekt"}

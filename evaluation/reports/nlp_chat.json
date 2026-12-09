@@ -1,0 +1,16 @@
+{
+ "odpowiedzi": 3,
+ "bledy_api": 0,
+ "trafnosc_narzedzi": 0.6666666666666666,
+ "poprawnosc_argumentow": 0.6666666666666666,
+ "zgodnosc_liczb": 1.0,
+ "obietnice": 0,
+ "reakcje_bezpieczenstwa": null,
+ "mediana_sekund": 14.3,
+ "kategorie": {
+  "analiza meczu": {
+   "pytan": 3,
+   "narzedzia_ok": 0.6666666666666666
+  }
+ }
+}
