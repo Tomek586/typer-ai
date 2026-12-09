@@ -51,6 +51,8 @@ Kolejność według korzyści dla aplikacji. Każdy element ma osobny zbiór dan
 
 ### 13.3.3 Gradient boosting jako korektor rynku (1X2)
 
+**Stan (9.12.2026): zrobione** – `evaluation/market_corrector.py`; rynek lepszy od regresji logistycznej i gradient boostingu (wyniki w dzienniku).
+
 - **Problem aplikacji:** model statystyczny nie pokonuje rynku, a przewaga z samego wyboru kursu okazała się ujemna (dziennik, 21.11). Jedyną drogą do uzasadnionych typów jest wykrycie **systematycznych błędów rynku** (np. niedoszacowanych remisów lub outsiderów w Ekstraklasie).
 - **Metody do porównania:** wielomianowa regresja logistyczna, gradient boosting (HistGradientBoosting lub LightGBM), punkt odniesienia: rynek (Pinnacle bez marży) i obecna mieszanka.
 - **Cechy:** prawdopodobieństwa rynku, prawdopodobieństwa Dixona-Colesa, forma, różnica ratingów, faza sezonu.
@@ -58,6 +60,8 @@ Kolejność według korzyści dla aplikacji. Każdy element ma osobny zbiór dan
 - **Ocena:** log-loss „każdy sezon po kolei” i symulacja reguł typów; z góry zakładamy, że wynik może być negatywny. Wtedy w raporcie pokażemy, że rynek Ekstraklasy jest efektywny.
 
 ### 13.3.4 Kalibracja prawdopodobieństw
+
+**Stan (9.12.2026): zrobione** razem z 13.3.3 – Platt zmniejsza ECE o ok. 40%, izotoniczna bez poprawy.
 
 - **Problem aplikacji:** EV i reguły typów zależą od tego, czy „60%” rzeczywiście znaczy 60%.
 - **Metody:** skalowanie Platta i regresja izotoniczna dla każdej rodziny rynków (docs/04, 4.8).
