@@ -156,6 +156,43 @@ def analiza_meczu(gospodarz: str, gosc: str) -> dict:
     }
 
 
+def kartki(gospodarz: str, gosc: str, sedzia: str = "") -> dict:
+    """Prognoza liczby kartek w meczu (żółte i czerwone łącznie) i kurs minimalny na rynki „powyżej/poniżej X,5 kartki”.
+    Nie mamy kursów bukmacherów na kartki – użytkownik porównuje kurs minimalny z ofertą swojego bukmachera.
+
+    Args:
+        gospodarz: drużyna grająca u siebie, np. "Lech Poznań"
+        gosc: drużyna na wyjeździe, np. "Legia"
+        sedzia: imię i nazwisko sędziego, jeśli znane (obsada jest ogłaszana ok. 2 dni przed meczem); puste = nieznany
+    """
+    from typerai.model import cards
+
+    conn = _conn()
+    try:
+        home_id, away_id = teams.resolve(gospodarz), teams.resolve(gosc)
+    except KeyError as e:
+        return {"blad": str(e)}
+    referee = sedzia.strip() or None
+    if referee is None:
+        row = conn.execute("""SELECT referee FROM match WHERE home_id = ? AND away_id = ? AND status = 'scheduled'
+                              ORDER BY kickoff_utc LIMIT 1""", (home_id, away_id)).fetchone()
+        referee = row[0] if row and row[0] else None
+    pred = cards.predict(conn, home_id, away_id, referee)
+    rynki = []
+    for line, p_over in pred["linie"].items():
+        rynki.append({"linia": f"{line:g}".replace(".", ","), "p_powyzej": round(p_over, 3),
+                      "kurs_minimalny_powyzej": value.minimum_odds(p_over), "p_ponizej": round(1 - p_over, 3),
+                      "kurs_minimalny_ponizej": value.minimum_odds(1 - p_over)})
+    return {"mecz": f"{_team_name(conn, home_id)} – {_team_name(conn, away_id)}",
+            "oczekiwane_kartki": round(pred["oczekiwane"], 2),
+            "oczekiwane_kartki_druzyn": {"gospodarz": round(pred["druzyny"]["gospodarz"], 2),
+                                         "gosc": round(pred["druzyny"]["gosc"], 2)},
+            "sedzia": referee if pred["sedzia_znany"] else "nieznany – prognoza bez efektu sędziego",
+            "rynki": rynki,
+            "uwaga": "Brak kursów bukmacherów na kartki: warto tylko, jeśli Twój bukmacher daje co najmniej kurs minimalny. "
+                     "Model: regresja ujemna dwumianowa (forma kartkowa drużyn, styl rywala, sędzia), walidacja na 9 sezonach."}
+
+
 CATEGORY_PL = {"injury": "kontuzja", "suspension": "zawieszenie", "return": "powrót do składu",
                "coach_change": "zmiana trenera", "club_crisis": "kryzys w klubie", "fatigue_schedule": "zmęczenie, terminarz",
                "motivation_context": "stawka meczu", "match_conditions": "warunki meczu"}
@@ -268,4 +305,4 @@ def szukaj_w_dokumentach(zapytanie: str, typ: str = "wszystko") -> dict:
     return out
 
 
-TOOLS = [terminarz, forma_druzyny, analiza_meczu, newsy, przelicz_kurs, typy, szukaj_w_dokumentach]
+TOOLS = [terminarz, forma_druzyny, analiza_meczu, kartki, newsy, przelicz_kurs, typy, szukaj_w_dokumentach]
