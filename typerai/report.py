@@ -202,7 +202,7 @@ CATEGORY_LABELS = {"injury": "kontuzja", "suspension": "zawieszenie", "return": 
                    "motivation_context": "stawka meczu", "match_conditions": "warunki meczu"}
 FACT_STATUS = {"out": "nie zagra", "doubtful": "niepewny", "available": "dostępny"}
 CERTAINTY_LABELS = {"official": "oficjalne", "reported": "media", "speculation": "spekulacja"}
-DECISION_LABELS = {"duplicate": "duplikat", "no_team": "bez drużyny"}
+DECISION_LABELS = {"duplicate": "duplikat", "no_team": "bez drużyny", "too_old": "pominięty (stary)"}
 
 
 def news_articles(conn: sqlite3.Connection, days: int = 7, now: datetime | None = None) -> list[dict]:

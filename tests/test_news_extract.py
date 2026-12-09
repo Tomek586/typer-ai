@@ -9,6 +9,7 @@ from typerai.decision.engine import Answer, Question
 from typerai.news import extract
 
 PUBLISHED = "2026-11-20T10:00+00:00"
+NOW = __import__("datetime").datetime(2026, 11, 21, 12, 0, tzinfo=__import__("datetime").timezone.utc)
 
 
 # ------------------------------------------------------------------ silnik decyzyjny
@@ -126,11 +127,12 @@ def test_process_classifies_once_and_confirms_duplicates(conn):
                  (PUBLISHED, PUBLISHED))
     conn.execute("UPDATE news_article SET title = 'Tenis: finał' WHERE id = 2")
     e = FakeEngine()
-    stats = extract.process(conn, e, limit=10)
-    assert stats == {"artykulow": 3, "duplikatow": 1, "bez_druzyny": 1, "faktow": 1}
+    stats = extract.process(conn, e, limit=10, now=NOW)
+    counts = {k: stats[k] for k in ("artykulow", "duplikatow", "bez_druzyny", "faktow")}
+    assert counts == {"artykulow": 3, "duplikatow": 1, "bez_druzyny": 1, "faktow": 1}
     assert e.calls == [("article", 1)]                                  # duplikat i artykuł bez drużyny bez zapytania
     assert conn.execute("SELECT certainty FROM news_fact").fetchone()[0] == "reported"   # podniesione przez duplikat
-    assert extract.process(conn, e, limit=10)["artykulow"] == 0          # każdy artykuł tylko raz
+    assert extract.process(conn, e, limit=10, now=NOW)["artykulow"] == 0          # każdy artykuł tylko raz
 
 
 class OverloadedEngine:
@@ -142,7 +144,7 @@ class OverloadedEngine:
 
 def test_process_stops_quietly_when_engine_is_unavailable(conn):
     conn.execute("UPDATE news_article SET title = 'Lech: trener do zwolnienia?'")
-    stats = extract.process(conn, OverloadedEngine(), limit=10)
+    stats = extract.process(conn, OverloadedEngine(), limit=10, now=NOW)
     assert stats["artykulow"] == 0 and "503" in stats["przerwano"]
     assert len(extract.pending(conn, 10)) == 2                         # artykuły czekają na następny przebieg
 
@@ -195,3 +197,25 @@ def test_facts_readable_on_database_without_manual_columns(conn):
     assert extract.active_facts(conn, "lech", "2026-11-21T00:00+00:00")[0]["title"] == "Ishak kontuzjowany"
     now = extract.datetime(2026, 11, 21, 12, 0, tzinfo=extract.timezone.utc)
     assert report.news_facts(conn, now)[0]["kategoria"] == "zmiana trenera"
+
+
+
+def test_old_articles_are_skipped_without_llm(conn):
+    e = FakeEngine()
+    later = extract.datetime(2026, 12, 9, 12, 0, tzinfo=extract.timezone.utc)
+    stats = extract.process(conn, e, limit=10, now=later)
+    assert stats["pominietych_starych"] == 2 and e.calls == []
+    assert extract.pending(conn, 10) == []
+
+
+def test_daily_llm_budget_stops_classification(conn, monkeypatch):
+    monkeypatch.setitem(extract.config.NEWS, "daily_llm_budget", 1)
+    conn.execute("""INSERT INTO decision_log (purpose, engine, model, ref_type, ref_id, state, questions, answers, created_at)
+                    VALUES ('news_classify', 'llm-gemini', 'm', 'article', 99, '{}', '{}', '{}', '2026-11-21T11:00:00+00:00')""")
+    conn.execute("UPDATE news_article SET title = 'Lech: trener do zwolnienia?'")
+    e = FakeEngine()
+    stats = extract.process(conn, e, limit=10, now=NOW)
+    assert stats["budzet_pozostaly"] == 0 and "budżet" in stats["przerwano"] and e.calls == []
+    # następnego dnia budżet znów jest dostępny
+    next_day = extract.datetime(2026, 11, 21, 23, 30, tzinfo=extract.timezone.utc)   # 0:30 czasu polskiego 22.11
+    assert extract.llm_used_today(conn, next_day) == 0
