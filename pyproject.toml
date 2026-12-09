@@ -25,6 +25,7 @@ dev = ["pytest>=8.0"]
 app = ["streamlit>=1.40", "pandas>=2.2"]
 rag = ["chromadb>=0.5", "pypdf>=4.0", "sentence-transformers>=3.0"]
 notebook = ["jupyter>=1.0", "matplotlib>=3.8", "pandas>=2.2"]
+ml = ["scikit-learn>=1.4"]
 
 [tool.setuptools.packages.find]
 include = ["typerai*"]
