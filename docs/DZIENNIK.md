@@ -6,7 +6,7 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 - [ ] **Priorytety projektu (analiza 22.11, wpis niżej) – przejrzeć i zatwierdzić w domu.** Kolejność: (1) od razu – kopia bazy, budżet Gemini, konto Jev; (2) do przerwy zimowej – RAG, zbiory testowe NLP (z Adamem), monitoring; (3) w przerwie – ewaluacja NLP, ML, analizy ROI, raport.
 - [ ] **Poprawki przepływu danych (przegląd 22.11, wpis niżej) – zacząć na komputerze domowym.** Najpierw punkty 1 i 2 (ok. 1 h), potem 3 i 4. Przy punkcie 2 ustalić folder kopii (np. OneDrive).
-- [ ] **Mechanizmy mogące podnieść ROI (lista 22.11, wpis niżej) – decyzja w domu.** Proponowane na start: analizy wsteczne 1 (kursy wcześniejsze vs zamknięcia) i 2 (odchylenia rynku Ekstraklasy), oceniane przez CLV.
+- [ ] **Mechanizmy mogące podnieść ROI (lista 22.11, wpis niżej).** Pomysł 1 (moment zakładu) sprawdzony 9.12 – bez przewagi (wpis z 9.12). Następny: analiza 2 (odchylenia rynku Ekstraklasy na ok. 3900 meczach z zamknięciem Pinnacle).
 - [ ] Uczenie maszynowe (drugi przedmiot): plan w [rozdz. 13](13-uczenie-maszynowe.md) – klasyfikator newsów, model kartek, gradient boosting jako korektor rynku, kalibracja. Na razie tylko w dokumentacji; forma i termin zaliczenia ML do ustalenia.
 - [ ] Klucz Jev (TypeSafe AI): konto nie jest jeszcze założone; bez niego część decyzyjna działa na planie B (LLM).
 - [ ] Model kartek: sędzia, drużyny, derby jako cecha do sprawdzenia; wynik z kursem minimalnym.
@@ -20,6 +20,10 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ## 2026-12-09
 
+- **Moment zakładu (pomysł 1 z 22.11): wcześniejsze kursy nie są „miększe”.**
+  - **Historycznie się nie da:** `POL.csv` z football-data ma dla Ekstraklasy **tylko kursy zamknięcia** (PSC, MaxC, AvgC, BFEC, B365C), bez kursów wcześniejszych – założenie z 22.11 było błędne. Zamknięcia Pinnacle w football-data kończą się 27.10.2025.
+  - **Na własnych danych** (`evaluation/clv_timing.py`, raport `evaluation/reports/clv_timing.json`): snapshoty The Odds API od 1.11 i zamknięcie Betfair Exchange z football-data, 39 meczów. CLV najlepszego kursu (bez giełd i ofert odstających) wobec uczciwej ceny zamknięcia: **≥ 48 h przed meczem −4,5% ± 0,8%, 24–48 h −5,0%, 6–24 h −4,1%, < 6 h −4,0%**; dodatnie CLV tylko w 17–21% przypadków w każdym przedziale. Pinnacle: od −5,2% (wcześnie) do −3,2% (tuż przed meczem).
+  - **Wniosek:** nawet najlepszy kurs z ok. 20 bukmacherów jest średnio ok. 4% gorszy od ceny zamknięcia, niezależnie od momentu – przesuwanie typów na wcześniejsze kursy nie da przewagi. Zgodne z analizą braku typów z 21.11 (mediana −4,4% wobec Pinnacle). Próba mała (15–32 mecze na przedział), giełda przy niskich obrotach Ekstraklasy bywa niedokładna – wynik kierunkowy.
 - **Strona „System” w aplikacji (punkt 3 przeglądu z 22.11).** Stan zadań (ostatni sukces, błędy z 7 dni, „spóźnione”, gdy sukces jest za stary: etap 2 > 30 min, newsy > 3 h w dzień, etap 1 > 13 h, rozliczenie > 14 h, kopia > 26 h), przerwy w pracy harmonogramu (luki etapu 2 > 40 min), mecze bez etapu 2, kredyty The Odds API (z logu), zużycie Gemini na newsy, kolejka newsów, ostatnia kopia bazy. Funkcje w `typerai/report.py` (`job_status`, `downtime`, `missed_stage2`, …).
   - **Pierwszy odczyt:** od przeniesienia harmonogramu do domu (21.11) komputer nie pracował przez **326 z 441 h (74%)**, 19 przerw; w ostatnich 30 dniach 16 meczów bez etapu 2. To dziś największa strata danych testu na żywo – rozwiązanie jest po stronie komputera (nie usypiać w dni meczowe), a strona pozwala to sprawdzić od razu.
 - **Kopia bazy i dzienny limit Gemini dla newsów (punkty 1 i 2 przeglądu z 22.11).**
