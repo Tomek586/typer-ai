@@ -252,3 +252,96 @@ def news_facts(conn: sqlite3.Connection, now: datetime | None = None) -> list[di
              "pewność": CERTAINTY_LABELS.get(r["certainty"], r["certainty"]),
              "ważny do": local_time(r["valid_until"]) if r["valid_until"] else "–", "źródło": r["title"], "url": r["url"]}
             for r in rows]
+
+
+# ------------------------------------------------------------------ stan systemu (strona „System”)
+
+# Po ilu godzinach bez udanego przebiegu zadanie uznajemy za spóźnione
+JOB_MAX_AGE_H = {"stage2": 0.5, "news": 3, "stage1": 13, "settle": 14, "backup": 26}
+JOB_LABELS = {"stage1": "etap 1 (typy wstępne)", "stage2": "etap 2 (potwierdzenie przed meczem)",
+              "settle": "rozliczenie", "news": "newsy", "backup": "kopia bazy"}
+
+
+def job_status(conn: sqlite3.Connection, now: datetime | None = None) -> list[dict]:
+    """Ostatnie uruchomienie i ostatni sukces każdego zadania; „spóźnione”, gdy sukces jest za stary."""
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for job, label in JOB_LABELS.items():
+        last = conn.execute("SELECT started_at, status FROM job_run WHERE job = ? ORDER BY id DESC LIMIT 1",
+                            (job,)).fetchone()
+        ok = conn.execute("SELECT MAX(started_at) FROM job_run WHERE job = ? AND status = 'ok'", (job,)).fetchone()[0]
+        errors = conn.execute("SELECT COUNT(*) FROM job_run WHERE job = ? AND status = 'error' AND started_at >= ?",
+                              (job, (now - timedelta(days=7)).isoformat(timespec="minutes"))).fetchone()[0]
+        age_h = (now - datetime.fromisoformat(ok)).total_seconds() / 3600 if ok else None
+        late = age_h is None or age_h > JOB_MAX_AGE_H[job]
+        if job == "news" and late and not 9 <= now.astimezone(TZ).hour <= 23:
+            late = False                            # newsy tylko 8–22: w nocy przerwa jest normalna
+        out.append({"zadanie": label, "ostatni_start": local_time(last[0]) if last else "–",
+                    "ostatni_status": last[1] if last else "–", "ostatni_sukces": local_time(ok) if ok else "–",
+                    "godzin_temu": round(age_h, 1) if age_h is not None else None, "bledy_7_dni": errors,
+                    "stan": "⚠️ spóźnione" if late else "✅ w porządku"})
+    return out
+
+
+def downtime(conn: sqlite3.Connection, days: int = 30, now: datetime | None = None, min_minutes: int = 40) -> list[dict]:
+    """Przerwy w pracy harmonogramu: etap 2 działa co 10 min, więc dłuższa luka = komputer wyłączony lub uśpiony."""
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(days=days)).isoformat(timespec="minutes")
+    starts = [datetime.fromisoformat(r[0]) for r in conn.execute(
+        "SELECT started_at FROM job_run WHERE job = 'stage2' AND started_at >= ? ORDER BY started_at", (since,))]
+    gaps = []
+    for a, b in zip(starts + [now], starts[1:] + [now]):
+        if b - a > timedelta(minutes=min_minutes):
+            gaps.append({"od": local_time(a.isoformat()), "do": local_time(b.isoformat()) if b != now else "teraz",
+                         "godzin": round((b - a).total_seconds() / 3600, 1)})
+    return gaps
+
+
+def missed_stage2(conn: sqlite3.Connection, days: int = 30, now: datetime | None = None) -> list[dict]:
+    """Rozegrane mecze, przed którymi nie wykonał się etap 2 (okno 45–75 min przed meczem)."""
+    now = now or datetime.now(timezone.utc)
+    lo, hi = config.STAGES["stage2_window_min"]
+    since = (now - timedelta(days=days)).isoformat(timespec="minutes")
+    starts = [datetime.fromisoformat(r[0]) for r in conn.execute(
+        "SELECT started_at FROM job_run WHERE job = 'stage2' AND started_at >= ?", (since,))]
+    out = []
+    for ko, home, away in conn.execute(
+            """SELECT m.kickoff_utc, h.name, a.name FROM match m JOIN team h ON h.id = m.home_id
+               JOIN team a ON a.id = m.away_id WHERE m.kickoff_utc BETWEEN ? AND ? ORDER BY m.kickoff_utc""",
+            (since, now.isoformat(timespec="minutes"))):
+        k = datetime.fromisoformat(ko)
+        if not any(k - timedelta(minutes=hi) <= t <= k - timedelta(minutes=lo) for t in starts):
+            out.append({"termin": local_time(ko), "mecz": f"{home} – {away}"})
+    return out
+
+
+def odds_credits(log_path: Path | None = None) -> int | None:
+    """Ostatnia znana liczba kredytów The Odds API z logu harmonogramu (na kopii bazy log może nie istnieć)."""
+    import re
+
+    path = Path(log_path or Path(config.DB_PATH).parent / "scheduler.log")   # log leży obok bazy
+    if not path.exists():
+        return None
+    found = re.findall(r"pozostało kredytów: (\d+)", path.read_text(encoding="utf-8", errors="ignore")[-200_000:])
+    return int(found[-1]) if found else None
+
+
+def latest_backup(directory: Path | None = None) -> dict | None:
+    directory = Path(directory or config.BACKUP["dir"])
+    copies = sorted(directory.glob("typer_????-??-??.db")) if directory.exists() else []
+    if not copies:
+        return None
+    newest = copies[-1]
+    return {"plik": str(newest), "data": newest.stem.removeprefix("typer_"), "mb": round(newest.stat().st_size / 1e6, 1),
+            "kopii": len(copies)}
+
+
+def news_status(conn: sqlite3.Connection, now: datetime | None = None) -> dict:
+    from typerai.news import extract
+
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(days=config.NEWS["classify_max_age_days"])).isoformat(timespec="minutes")
+    waiting = conn.execute(f"SELECT COUNT(*) FROM news_article a WHERE a.published_at >= ? AND {extract.NOT_HANDLED}",
+                           (since,)).fetchone()[0]
+    return {"llm_dzis": extract.llm_used_today(conn, now), "budzet": config.NEWS["daily_llm_budget"],
+            "czeka_swiezych": waiting}

@@ -365,6 +365,65 @@ def page_news() -> None:
     _footer()
 
 
+# ------------------------------------------------------------------ System
+
+def page_system() -> None:
+    conn = _conn()
+    st.title("🖥️ System")
+    st.caption("Stan harmonogramu na komputerze domowym: czy zadania działają, kiedy komputer był wyłączony lub uśpiony "
+               "i przed którymi meczami przepadł etap 2. Na kopii bazy (laptop) pokazuje stan z chwili kopii.")
+
+    jobs = report.job_status(conn)
+    late = [j for j in jobs if j["stan"].startswith("⚠️")]
+    if late:
+        st.error("Spóźnione zadania: " + ", ".join(j["zadanie"] for j in late)
+                 + ". Sprawdź, czy komputer domowy jest włączony i czy działa zadanie TyperAI_Scheduler.")
+    else:
+        st.success("Wszystkie zadania wykonują się na czas.")
+
+    news = report.news_status(conn)
+    backup = report.latest_backup()
+    credits = report.odds_credits()
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Kredyty The Odds API", credits if credits is not None else "–", help="Darmowy plan: 500 miesięcznie")
+    c2.metric("Gemini na newsy dziś", f"{news['llm_dzis']} / {news['budzet']}",
+              help="Dzienny budżet zapytań; reszta limitu zostaje dla czatu")
+    c3.metric("Świeże newsy w kolejce", news["czeka_swiezych"])
+    c4.metric("Ostatnia kopia bazy", backup["data"] if backup else "brak",
+              help=f"{backup['plik']} ({backup['mb']} MB, kopii: {backup['kopii']})" if backup else "Folder kopii pusty")
+
+    st.subheader("Zadania")
+    st.dataframe(pd.DataFrame(jobs), hide_index=True, width="stretch",
+                 column_config={"godzin_temu": st.column_config.NumberColumn("godzin od sukcesu", format="%.1f"),
+                                "bledy_7_dni": "błędy (7 dni)", "ostatni_start": "ostatni start",
+                                "ostatni_status": "status", "ostatni_sukces": "ostatni sukces"})
+
+    days = st.slider("Okres analizy (dni)", 7, 60, 30)
+    gaps = report.downtime(conn, days)
+    missed = report.missed_stage2(conn, days)
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Przerwy w pracy harmonogramu")
+        st.caption("Etap 2 działa co 10 minut, więc dłuższa luka oznacza wyłączony lub uśpiony komputer.")
+        if gaps:
+            st.metric("Łącznie bez pracy", f"{sum(g['godzin'] for g in gaps):.0f} h z {days * 24} h")
+            st.dataframe(pd.DataFrame(gaps[::-1]), hide_index=True, width="stretch")
+        else:
+            st.info("Brak przerw.")
+    with c2:
+        st.subheader("Mecze bez etapu 2")
+        st.caption("Typy wstępne tych meczów nie mogły zostać potwierdzone.")
+        if missed:
+            st.metric("Pominięte mecze", len(missed))
+            st.dataframe(pd.DataFrame(missed[::-1]), hide_index=True, width="stretch")
+        else:
+            st.info("Etap 2 wykonał się przed każdym meczem.")
+
+    with st.expander("Ostatnie uruchomienia zadań"):
+        st.dataframe(pd.DataFrame(report.job_runs(conn, 50)), hide_index=True, width="stretch")
+    _footer()
+
+
 # ------------------------------------------------------------------ nawigacja
 
 def main() -> None:
@@ -379,6 +438,7 @@ def main() -> None:
         st.Page(page_picks, title="Typy", icon="🎯", url_path="typy"),
         st.Page(page_results, title="Wyniki", icon="📈", url_path="wyniki"),
         st.Page(page_news, title="Newsy", icon="📰", url_path="newsy"),
+        st.Page(page_system, title="System", icon="🖥️", url_path="system"),
     ])
     with st.sidebar:
         st.caption(f"Baza: `{Path(config.DB_PATH).name}` (tylko odczyt)")
