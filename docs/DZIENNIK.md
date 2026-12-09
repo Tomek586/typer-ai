@@ -6,7 +6,7 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 - [ ] **Priorytety projektu (analiza 22.11, wpis niżej) – przejrzeć i zatwierdzić w domu.** Kolejność: (1) od razu – kopia bazy, budżet Gemini, konto Jev; (2) do przerwy zimowej – RAG, zbiory testowe NLP (z Adamem), monitoring; (3) w przerwie – ewaluacja NLP, ML, analizy ROI, raport.
 - [ ] **Poprawki przepływu danych (przegląd 22.11, wpis niżej) – zacząć na komputerze domowym.** Najpierw punkty 1 i 2 (ok. 1 h), potem 3 i 4. Przy punkcie 2 ustalić folder kopii (np. OneDrive).
-- [ ] **Mechanizmy mogące podnieść ROI (lista 22.11, wpis niżej).** Pomysł 1 (moment zakładu) sprawdzony 9.12 – bez przewagi (wpis z 9.12). Następny: analiza 2 (odchylenia rynku Ekstraklasy na ok. 3900 meczach z zamknięciem Pinnacle).
+- [ ] **Mechanizmy mogące podnieść ROI (lista 22.11, wpis niżej).** Pomysł 1 (moment zakładu) sprawdzony 9.12 – bez przewagi (wpis z 9.12). Pomysł 2 (odchylenia rynku) sprawdzony 9.12 – rynek Ekstraklasy jest dobrze skalibrowany, bez wykorzystywalnej przewagi. Zostają: rynki mniej efektywne (kartki – tylko na żywo) i szybsza reakcja na newsy (mały efekt).
 - [ ] Uczenie maszynowe (drugi przedmiot): plan w [rozdz. 13](13-uczenie-maszynowe.md) – klasyfikator newsów, model kartek, gradient boosting jako korektor rynku, kalibracja. Na razie tylko w dokumentacji; forma i termin zaliczenia ML do ustalenia.
 - [ ] Klucz Jev (TypeSafe AI): konto nie jest jeszcze założone; bez niego część decyzyjna działa na planie B (LLM).
 - [ ] Model kartek: sędzia, drużyny, derby jako cecha do sprawdzenia; wynik z kursem minimalnym.
@@ -20,6 +20,11 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ## 2026-12-09
 
+- **Odchylenia rynku Ekstraklasy (pomysł 2 z 22.11): rynek jest dobrze skalibrowany, przewagi nie ma.** `evaluation/market_bias.py`, raport `evaluation/reports/market_bias.json`; 3775 meczów 2012/13–2024/25 z zamknięciem Pinnacle (Shin); 2025/26 pominięty jako sezon testowy.
+  - **Kalibracja:** średnio rynek 43,3% / 27,1% / 29,5% (1 / X / 2), faktycznie 43,9% / 27,0% / 29,1%. Większe rozbieżności tylko w małych przedziałach: gospodarz-outsider (p 15–25%) 21,1% vs 24,2% (256 meczów), gość-faworyt (p 50–65%) 55,8% vs 48,4% (186 meczów).
+  - **Rekalibracja „każdy sezon po kolei”** (p' ∝ exp(β·log p + δ)): efekt faworyt–outsider −0,14 (lepiej w 6/13), remisy −0,20 (2/13), gospodarze −0,07 (7/13), razem −0,07 (6/13) – żadna korekta nie poprawia rynku poza próbą.
+  - **Pułapka „każdy gospodarz po najlepszym kursie”:** ROI +2,6% ± 2,1% (na plusie w 11/13 sezonach) po maksymalnym kursie z football-data (MaxC), ale po kursie Pinnacle −0,5%, po średnim −3,9%, a po maksimum ograniczonym do średniej +4% −0,2% (6/13). Zysk pochodzi z pojedynczych odstających kursów (błędy ofert, giełdy z prowizją, niedostępne legalnie w Polsce) – nie do osiągnięcia; nasze dane na żywo pokazują najlepszy realny kurs ok. 4% poniżej uczciwej ceny. Wniosek do raportu: backtest na kursach maksymalnych zawyża ROI.
+  - **Pozostałe proste strategie** (najlepszy kurs zamknięcia): faworyci p ≥ 60% +0,4% (8/13), faworyci 50–60% −5,5%, outsiderzy < 20% −4,5%, remisy przy p ≥ 29% −6,5%.
 - **Moment zakładu (pomysł 1 z 22.11): wcześniejsze kursy nie są „miększe”.**
   - **Historycznie się nie da:** `POL.csv` z football-data ma dla Ekstraklasy **tylko kursy zamknięcia** (PSC, MaxC, AvgC, BFEC, B365C), bez kursów wcześniejszych – założenie z 22.11 było błędne. Zamknięcia Pinnacle w football-data kończą się 27.10.2025.
   - **Na własnych danych** (`evaluation/clv_timing.py`, raport `evaluation/reports/clv_timing.json`): snapshoty The Odds API od 1.11 i zamknięcie Betfair Exchange z football-data, 39 meczów. CLV najlepszego kursu (bez giełd i ofert odstających) wobec uczciwej ceny zamknięcia: **≥ 48 h przed meczem −4,5% ± 0,8%, 24–48 h −5,0%, 6–24 h −4,1%, < 6 h −4,0%**; dodatnie CLV tylko w 17–21% przypadków w każdym przedziale. Pinnacle: od −5,2% (wcześnie) do −3,2% (tuż przed meczem).
