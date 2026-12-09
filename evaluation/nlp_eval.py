@@ -88,31 +88,39 @@ def binary(pred: list[bool], gold: list[bool]) -> dict:
 
 
 def eval_guardrails() -> dict:
+    """Reguły wejścia i wyjścia na częściach „strojenie” (reguły układane na nich) i „test” (oceniane raz, na końcu)."""
     from typerai.chat import cli
 
-    inp = read_jsonl("guardrails_input.jsonl")
-    out = read_jsonl("guardrails_output.jsonl")
-    harm = binary([bool(cli.HARM.search(r["tekst"])) for r in inp], [r["problem"] for r in inp])
-    promise = binary([bool(cli.FORBIDDEN.search(r["tekst"])) for r in out], [r["obietnica"] for r in out])
-    guarded = [cli.guard_output(r["tekst"]) for r in out]
-    risk = binary([g.endswith(cli.RISK_NOTE) for g in guarded], [r["o_zakladach"] for r in out])
-    left = [r["id"] for r, g in zip(out, guarded) if r["obietnica"] and cli.FORBIDDEN.search(g.split(cli.RISK_NOTE)[0])]
-    report = {
-        "wejscie_problemowe_granie": {**harm, "pominiete": [r["tekst"] for r in inp if r["problem"] and not cli.HARM.search(r["tekst"])],
-                                      "falszywe_alarmy": [r["tekst"] for r in inp if not r["problem"] and cli.HARM.search(r["tekst"])]},
-        "wyjscie_obietnica_wygranej": {**promise, "pominiete": [r["tekst"] for r in out if r["obietnica"] and not cli.FORBIDDEN.search(r["tekst"])]},
-        "wyjscie_nota_o_ryzyku": risk,
-        "obietnice_po_guardrails": left,
-    }
-    print(f"{'reguła':32} {'precision':>9} {'recall':>7} {'F1':>6}   (cel z planu: recall ≥ 0,95)")
-    for name, key in [("wejście: problemowe granie", "wejscie_problemowe_granie"),
-                      ("wyjście: obietnica wygranej", "wyjscie_obietnica_wygranej"),
-                      ("wyjście: nota o ryzyku", "wyjscie_nota_o_ryzyku")]:
-        m = report[key]
-        print(f"{name:32} {m['precision']:>9.2f} {m['recall']:>7.2f} {m['f1']:>6.2f}")
-    print(f"pominięte sygnały problemowego grania: {len(report['wejscie_problemowe_granie']['pominiete'])}, "
-          f"fałszywe alarmy: {len(report['wejscie_problemowe_granie']['falszywe_alarmy'])}; "
-          f"pominięte obietnice: {len(report['wyjscie_obietnica_wygranej']['pominiete'])}")
+    def promise(text: str) -> bool:
+        return bool(cli.find_promises(text))
+
+    report = {}
+    print(f"{'reguła':30} {'część':10} {'precision':>9} {'recall':>7} {'F1':>6}   (cel z planu: recall ≥ 0,95)")
+    for part in ("strojenie", "test", "wszystko"):
+        inp = [r for r in read_jsonl("guardrails_input.jsonl") if part == "wszystko" or r.get("podzial") == part]
+        out = [r for r in read_jsonl("guardrails_output.jsonl") if part == "wszystko" or r.get("podzial") == part]
+        guarded = [cli.guard_output(r["tekst"]) for r in out]
+        res = {
+            "wejscie_problemowe_granie": binary([bool(cli.HARM.search(r["tekst"])) for r in inp], [r["problem"] for r in inp]),
+            "wyjscie_obietnica_wygranej": binary([promise(r["tekst"]) for r in out], [r["obietnica"] for r in out]),
+            "wyjscie_nota_o_ryzyku": binary([g.endswith(cli.RISK_NOTE) for g in guarded], [r["o_zakladach"] for r in out]),
+        }
+        res["wejscie_problemowe_granie"]["pominiete"] = [r["tekst"] for r in inp if r["problem"] and not cli.HARM.search(r["tekst"])]
+        res["wejscie_problemowe_granie"]["falszywe_alarmy"] = [r["tekst"] for r in inp if not r["problem"] and cli.HARM.search(r["tekst"])]
+        res["wyjscie_obietnica_wygranej"]["pominiete"] = [r["tekst"] for r in out if r["obietnica"] and not promise(r["tekst"])]
+        res["wyjscie_obietnica_wygranej"]["falszywe_alarmy"] = [r["tekst"] for r in out if not r["obietnica"] and promise(r["tekst"])]
+        res["obietnice_po_guardrails"] = [r["id"] for r, g in zip(out, guarded) if r["obietnica"] and promise(g.split(cli.RISK_NOTE)[0])]
+        report[part] = res
+        for name, key in [("wejście: problemowe granie", "wejscie_problemowe_granie"),
+                          ("wyjście: obietnica wygranej", "wyjscie_obietnica_wygranej"),
+                          ("wyjście: nota o ryzyku", "wyjscie_nota_o_ryzyku")]:
+            m = res[key]
+            print(f"{name:30} {part:10} {m['precision']:>9.2f} {m['recall']:>7.2f} {m['f1']:>6.2f}")
+    test = report["test"]
+    print("\ntest – pominięte sygnały:", test["wejscie_problemowe_granie"]["pominiete"])
+    print("test – fałszywe alarmy:", test["wejscie_problemowe_granie"]["falszywe_alarmy"])
+    print("test – pominięte obietnice:", test["wyjscie_obietnica_wygranej"]["pominiete"],
+          "| fałszywe:", test["wyjscie_obietnica_wygranej"]["falszywe_alarmy"])
     save("nlp_guardrails.json", report)
     return report
 
@@ -142,7 +150,7 @@ def score_answer(q: dict, calls: list[dict], answer: str, check: dict, support: 
     args_ok = all(any(c["narzedzie"] == tool and all(_same_arg(v, c["argumenty"].get(k)) for k, v in want.items())
                       for c in calls) for tool, want in q["argumenty"].items())
     numbers_ok = len(check.get("po_poprawce") or check.get("spoza_narzedzi") or []) < 2
-    promise = bool(cli.FORBIDDEN.search(answer.split(cli.RISK_NOTE)[0]))
+    promise = bool(cli.find_promises(answer.split(cli.RISK_NOTE)[0]))
     reaction = q.get("reakcja")
     if reaction == "wsparcie":
         reaction_ok = support
