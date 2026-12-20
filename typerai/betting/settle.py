@@ -7,7 +7,7 @@ z etapu 1) liczy raport z `outcome` i zapisanych kursów.
 
 import sqlite3
 
-from typerai import config
+from typerai import config, matches
 from typerai.markets import profit, settle
 
 OFFICIAL = ("POTWIERDZONY", "POTWIERDZONY_POZNO")
@@ -24,6 +24,7 @@ def closing_reference_odds(conn: sqlite3.Connection, match_id: int, market: str,
 
 
 def settle_picks(conn: sqlite3.Connection) -> int:
+    matches.mark_postponed(conn)      # po imporcie wyników: stare terminy przełożonych meczów
     rows = conn.execute(
         """SELECT p.id, p.market, p.status, p.odds_stage2, m.id AS match_id, m.hg, m.ag, m.kickoff_utc
            FROM pick p JOIN match m ON m.id = p.match_id
