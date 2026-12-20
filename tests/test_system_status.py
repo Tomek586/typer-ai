@@ -58,3 +58,10 @@ def test_odds_credits_and_latest_backup(tmp_path):
     newest = report.latest_backup(tmp_path)
     assert newest["data"] == "2026-12-09" and newest["kopii"] == 2
     assert report.latest_backup(tmp_path / "pusty") is None
+
+
+def test_stage1_is_not_late_during_planned_night_gap(conn):
+    run(conn, "stage1", datetime(2026, 12, 19, 17, 0, tzinfo=timezone.utc))                 # 18:00 czasu polskiego
+    for hour, late in [(7, False), (9, True)]:                                             # 8:00 i 10:00 następnego dnia
+        status = report.job_status(conn, datetime(2026, 12, 20, hour, 40, tzinfo=timezone.utc))
+        assert status[0]["stan"].startswith("⚠️") is late

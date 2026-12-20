@@ -18,6 +18,12 @@ Wspólna pamięć projektu dla wszystkich osób i sesji Claude. Najnowsze wpisy 
 
 ---
 
+## 2026-12-20
+
+- **Stan po rundzie jesiennej (10–20.12):** harmonogram bez błędów, komputer nie pracował przez 147 z 251 h (59%, wcześniej 74%); mecze 11–13.12 objęte w całości, etap 2 przepadł przed 3 meczami w tygodniu (14, 16 i 17.12). Nowych typów potwierdzonych brak: oficjalne 2 (1 trafny, −0,28 j.), „cień” 3 (2 trafne, +0,59 j.). W bazie nie ma nadchodzących meczów. Etykiet newsów jeszcze nie ma.
+- **Przełożone mecze:** przesunięcie o więcej niż 48 h (Piast – Zagłębie z 12.12 na 14.12, 49 h) tworzyło drugi rekord, a stary zostawał jako zaplanowany. Teraz `matches.mark_postponed` oznacza stary termin jako `postponed` (para gra u danego gospodarza raz w sezonie) i anuluje jego otwarte typy; działa przy zapisie nowego terminu i przy rozliczeniu.
+- **Strona „System”:** próg spóźnienia etapu 1 z 13 na 15,5 h – planowa przerwa 18:00–9:00 trwa 15 h, więc rano pojawiał się fałszywy alarm.
+
 ## 2026-12-09
 
 - **Korektor rynku i kalibracja (ML, docs/13 13.3.3–13.3.4): rynek wygrywa z każdym algorytmem.** `evaluation/market_corrector.py` (scikit-learn w grupie `[ml]`), raport `evaluation/reports/market_corrector.json`; 2648 meczów 2016/17–2024/25, cechy: log p rynku (Pinnacle, Shin), log p Dixona-Colesa, różnice formy, faza sezonu; ocena „każdy sezon po kolei”.

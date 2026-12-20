@@ -143,7 +143,7 @@ def upcoming(conn: sqlite3.Connection, days: int = 7, now: datetime | None = Non
     matches = conn.execute(
         """SELECT m.id, m.kickoff_utc, h.name AS home, a.name AS away FROM match m
            JOIN team h ON h.id = m.home_id JOIN team a ON a.id = m.away_id
-           WHERE m.status != 'finished' AND m.kickoff_utc BETWEEN ? AND ?
+           WHERE m.status = 'scheduled' AND m.kickoff_utc BETWEEN ? AND ?
            ORDER BY m.kickoff_utc""", (as_of, until)).fetchall()
     rules, w = config.RULES, config.MODEL["blend_w"]
     out = []
@@ -257,7 +257,8 @@ def news_facts(conn: sqlite3.Connection, now: datetime | None = None) -> list[di
 # ------------------------------------------------------------------ stan systemu (strona „System”)
 
 # Po ilu godzinach bez udanego przebiegu zadanie uznajemy za spóźnione
-JOB_MAX_AGE_H = {"stage2": 0.5, "news": 3, "stage1": 13, "settle": 14, "backup": 26}
+# (etap 1: najdłuższa planowa przerwa to 15 h, od 18:00 do 9:00)
+JOB_MAX_AGE_H = {"stage2": 0.5, "news": 3, "stage1": 15.5, "settle": 14, "backup": 26}
 JOB_LABELS = {"stage1": "etap 1 (typy wstępne)", "stage2": "etap 2 (potwierdzenie przed meczem)",
               "settle": "rozliczenie", "news": "newsy", "backup": "kopia bazy"}
 
@@ -307,7 +308,8 @@ def missed_stage2(conn: sqlite3.Connection, days: int = 30, now: datetime | None
     out = []
     for ko, home, away in conn.execute(
             """SELECT m.kickoff_utc, h.name, a.name FROM match m JOIN team h ON h.id = m.home_id
-               JOIN team a ON a.id = m.away_id WHERE m.kickoff_utc BETWEEN ? AND ? ORDER BY m.kickoff_utc""",
+               JOIN team a ON a.id = m.away_id WHERE m.status != 'postponed' AND m.kickoff_utc BETWEEN ? AND ?
+               ORDER BY m.kickoff_utc""",
             (since, now.isoformat(timespec="minutes"))):
         k = datetime.fromisoformat(ko)
         if not any(k - timedelta(minutes=hi) <= t <= k - timedelta(minutes=lo) for t in starts):
